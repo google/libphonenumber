@@ -32,12 +32,18 @@
 97255404|Merkaziya
 9725541|Merkaziya
 9725543|Maskyoo
-9725544|Cellran Cellular Communications
 97255440|Merkaziya
-97255442|Xphone
+97255441|Cellran Cellular Communications
+97255442|Hot Mobile
 97255443|Yossi
+97255444|Cellran Cellular Communications
+97255445|Hot Mobile
+97255446|Cellran Cellular Communications
+97255447|Cellran Cellular Communications
+97255448|Hot Mobile
+97255449|Hot Mobile
 9725545|Maskyoo
-97255460|Xphone
+97255460|Hot Mobile
 97255461|Merkaziya
 97255465|Pelephone
 97255466|Pelephone

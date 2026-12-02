@@ -1435,18 +1435,21 @@
         <possibleLengths national="10" localOnly="[6-8]"/>
         <exampleNumber>1123456789</exampleNumber>
         <nationalNumberPattern>
-          3(?:
-            7(?:
-              1[15]|
-              81
-            )|
-            8(?:
-              21|
-              4[16]|
-              69|
-              9[12]
-            )
-          )[46]\d{5}|
+          (?:
+            2972[245]|
+            3(?:
+              7(?:
+                1[15]|
+                81
+              )|
+              8(?:
+                21|
+                4[16]|
+                69|
+                9[12]
+              )
+            )[46]
+          )\d{5}|
           (?:
             2(?:
               2(?:
@@ -1460,7 +1463,7 @@
               )|
               47[35]|
               9(?:
-                [07]2|
+                02|
                 2[26]|
                 34|
                 46
@@ -1719,18 +1722,21 @@
         <possibleLengths national="10,11" localOnly="[6-8]"/>
         <exampleNumber>91123456789</exampleNumber>
         <nationalNumberPattern>
-          93(?:
-            7(?:
-              1[15]|
-              81
-            )|
-            8(?:
-              21|
-              4[16]|
-              69|
-              9[12]
-            )
-          )[46]\d{5}|
+          9(?:
+            2972[245]|
+            3(?:
+              7(?:
+                1[15]|
+                81
+              )|
+              8(?:
+                21|
+                4[16]|
+                69|
+                9[12]
+              )
+            )[46]
+          )\d{5}|
           9(?:
             2(?:
               2(?:
@@ -1744,7 +1750,7 @@
               )|
               47[35]|
               9(?:
-                [07]2|
+                02|
                 2[26]|
                 34|
                 46
@@ -8003,7 +8009,7 @@
     <!-- http://www.itu.int/oth/T0202000030/en -->
     <!-- http://en.wikipedia.org/wiki/Telephone_numbers_in_Costa_Rica -->
     <territory id="CR" countryCode="506" internationalPrefix="00"
-               nationalPrefixForParsing="(19(?:0[0-2468]|1[09]|20|66|77|99))">
+               nationalPrefixForParsing="(19(?:0[01589]|1[129]|20|5[45]|6[56]|75|88|99))">
       <availableFormats>
         <numberFormat pattern="(\d{4})(\d{4})" carrierCodeFormattingRule="$CC $FG">
           <leadingDigits>
@@ -9427,7 +9433,13 @@
         <exampleNumber>8092345678</exampleNumber>
         <nationalNumberPattern>
           8(?:
-            [04]9[2-9]\d\d|
+            09(?:
+              2(?:
+                0[13-9]|
+                [1-9]\d
+              )|
+              [3-9]\d\d
+            )|
             29(?:
               2(?:
                 [0-59]\d|
@@ -9473,24 +9485,40 @@
                 8[57-9]|
                 9[02-9]
               )
-            )
+            )|
+            49[2-9]\d\d
           )\d{4}
         </nationalNumberPattern>
       </fixedLine>
       <mobile>
         <possibleLengths national="10" localOnly="7"/>
         <exampleNumber>8092345678</exampleNumber>
-        <nationalNumberPattern>8[024]9[2-9]\d{6}</nationalNumberPattern>
+        <nationalNumberPattern>
+          8092(?:
+            0[13-9]|
+            [1-9]\d
+          )\d{4}|
+          8(?:
+            09[3-9]|
+            [24]9[2-9]
+          )\d{6}
+        </nationalNumberPattern>
       </mobile>
       <tollFree>
         <possibleLengths national="10"/>
         <exampleNumber>8002123456</exampleNumber>
         <nationalNumberPattern>
-          800(?:
-            14|
-            [2-9]\d
-          )\d{5}|
-          8[024]9[01]\d{6}|
+          80(?:
+            014\d|
+            920[02]
+          )\d{4}|
+          8(?:
+            0(?:
+              0[2-9]|
+              9[01]
+            )|
+            [24]9[01]
+          )\d{6}|
           8(?:
             33|
             44|
@@ -9553,7 +9581,8 @@
 
     <!-- Algeria (DZ) -->
     <!-- http://www.itu.int/oth/T0202000003/en -->
-    <!-- http://www.arpt.dz -->
+    <!-- ARPT has transformed into ARPCE -->
+    <!-- https://www.arpce.dz/en/service/num -->
     <territory id="DZ" countryCode="213" internationalPrefix="00" nationalPrefix="0">
       <availableFormats>
         <!-- Formatting from http://www.pagesjaunes-dz.com. -->
@@ -9585,11 +9614,10 @@
         <possibleLengths national="8,9"/>
         <exampleNumber>12345678</exampleNumber>
         <nationalNumberPattern>
-          9619\d{5}|
           (?:
-            [1-3]\d|
-            4[013-689]
-          )\d{6}
+            [1-4]\d\d|
+            9619
+          )\d{5}
         </nationalNumberPattern>
       </fixedLine>
       <!-- Adding 65 and 78 from numbers found online. Also, prefix 670 is added since the carrier
@@ -11703,13 +11731,13 @@
               0(?:
                 0(?:
                   0\d|
-                  1[12]|
+                  1[125-8]|
                   2[02]|
                   3[0-6]|
                   4[04]|
                   5[05]|
                   77|
-                  88|
+                  8[0-58]|
                   9[09]
                 )|
                 (?:
@@ -13031,7 +13059,7 @@
             6\d\d|
             7(?:
               [0-6]\d|
-              70|
+              7[089]|
               8[016-9]
             )
           )\d{4}
@@ -13385,6 +13413,7 @@
             7(?:
               0[5-79]|
               2[01]|
+              58|
               6[46-9]|
               7[02-9]|
               8[034]|
@@ -13941,12 +13970,12 @@
           </leadingDigits>
           <format>$1 $2 $3</format>
         </numberFormat>
+        <!-- Format for UAN and Personal numbers -->
         <numberFormat pattern="(\d{3})(\d{3})(\d{3})" nationalPrefixFormattingRule="$NP$FG">
-          <leadingDigits>70</leadingDigits>
-          <format>$1 $2 $3</format>
-        </numberFormat>
-        <numberFormat pattern="(\d{3})(\d{3})(\d{3})" nationalPrefixFormattingRule="($NP$FG)">
-          <leadingDigits>81</leadingDigits>
+          <leadingDigits>
+            70|
+            81
+          </leadingDigits>
           <format>$1 $2 $3</format>
         </numberFormat>
         <numberFormat pattern="(\d{2})(\d{3})(\d{4})" nationalPrefixFormattingRule="$NP$FG">
@@ -21436,16 +21465,17 @@
     <territory id="MR" countryCode="222" internationalPrefix="00">
       <availableFormats>
         <numberFormat pattern="(\d{2})(\d{2})(\d{2})(\d{2})">
-          <leadingDigits>[2-48]</leadingDigits>
+          <leadingDigits>[2-478]</leadingDigits>
           <format>$1 $2 $3 $4</format>
         </numberFormat>
       </availableFormats>
       <generalDesc>
         <nationalNumberPattern>
+          800\d{5}|
           (?:
-            [2-4]\d\d|
-            800
-          )\d{5}
+            [2-4]\d|
+            77
+          )\d{6}
         </nationalNumberPattern>
       </generalDesc>
       <fixedLine>
@@ -21465,7 +21495,12 @@
       <mobile>
         <possibleLengths national="8"/>
         <exampleNumber>22123456</exampleNumber>
-        <nationalNumberPattern>[2-4][0-46-9]\d{6}</nationalNumberPattern>
+        <nationalNumberPattern>
+          (?:
+            [2-4][0-46-9]|
+            77
+          )\d{6}
+        </nationalNumberPattern>
       </mobile>
       <tollFree>
         <possibleLengths national="8"/>
@@ -26680,7 +26715,7 @@
       </uan>
     </territory>
 
-    <!-- St. Helena (SH) -->
+    <!-- St. Helena, Ascension & Tristan da Cunha (SH) -->
     <!-- Main region for 'TA' -->
     <!-- http://www.itu.int/oth/T02020000AF/en -->
     <territory id="SH" mainCountryForCode="true" countryCode="290" leadingDigits="[2569]"

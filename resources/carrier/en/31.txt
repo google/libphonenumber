@@ -14,23 +14,23 @@
 
 3161|KPN
 31611|Vodafone Libertel B.V.
-31614|T-Mobile
+31614|Odido
 31615|Vodafone Libertel B.V.
-31618|T-Mobile Thuis
+31618|Odido
 31620|KPN
 31621|Vodafone Libertel B.V.
 31622|KPN
 31623|KPN
-31624|T-Mobile
+31624|Odido
 31625|Vodafone Libertel B.V.
 31626|KPN
 31627|Vodafone Libertel B.V.
-31628|T-Mobile Thuis
+31628|Odido
 31629|Vodafone Libertel B.V.
 31630|KPN
 31631|Vodafone Libertel B.V.
 31633|KPN
-31634|T-Mobile
+31634|Odido
 316351|Glotell B.V (V-Tell NL)
 316352|Lancelot
 316353|KPN
@@ -38,19 +38,19 @@
 316357|ASPIDER Solutions Nederland B.V.
 316358|ASPIDER Solutions Nederland B.V.
 316359|ASPIDER Solutions Nederland B.V.
-31636|Tele2
+31636|Odido
 31637|Teleena (MVNE)
-31638|T-Mobile Thuis
-31639|T-Mobile Thuis
-31640|Tele2
-31641|T-Mobile
-31642|T-Mobile
-31643|T-Mobile
+31638|Odido
+31639|Odido
+31640|Odido
+31641|Odido
+31642|Odido
+31643|Odido
 31644|KPN
 31645|Telfort
 31646|Vodafone Libertel B.V.
 31647|KPN
-31648|T-Mobile Thuis
+31648|Odido
 31649|KPN
 31650|Vodafone Libertel B.V.
 31651|KPN
@@ -58,7 +58,7 @@
 31653|KPN
 31654|Vodafone Libertel B.V.
 31655|Vodafone Libertel B.V.
-31656|T-Mobile
+31656|Odido
 31657|KPN
 31658|Lebara
 316580|Private Mobility Nederland
@@ -68,7 +68,7 @@
 31659|Vectone Mobile/Delight Mobile
 316599|Motto
 31680|Vodafone Libertel B.V.
-31681|T-Mobile
+31681|Odido
 31682|KPN
 31683|KPN
 31684|Lycamobile

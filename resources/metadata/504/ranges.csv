@@ -118,6 +118,7 @@ Prefix       ; Length ; Type       ; Tariff        ; National Only ; Operator   
 270[5-79]    ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "Olancho"                                                       ; GOVERNMENT
 2720         ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "Comayagua/Choluteca/El Paraíso/Valle/La Paz/Olancho/Intibucá/" ; GOVERNMENT
 2721         ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "Comayagua/Francisco Morazán"                                   ; GOVERNMENT
+2758         ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "El Paraíso"                                                    ; WEB
 2764         ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "Amarat/Marcala"                                                ; ITU
 2766         ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "Valle De Ángeles"                                              ; ITU
 2767         ; 8      ; FIXED_LINE ; STANDARD_RATE ;               ;            ; "fmt1_4/4"        ; "HN"    ; "Ojojona"                                                       ; ITU

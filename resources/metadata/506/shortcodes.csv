@@ -1,4 +1,4 @@
-Region ; Prefix       ; Length ; Type       ; Tariff
+Region ; Prefix       ; Length ; Type       ; Tariff    ; Sms  ; Provenance
 CR     ; 100[0-2]     ; 4      ; COMMERCIAL
 CR     ; 101[015]     ; 4      ; COMMERCIAL
 CR     ; 102[01346-8] ; 4      ; COMMERCIAL
@@ -24,15 +24,20 @@ CR     ; 132[12]      ; 4      ; COMMERCIAL
 CR     ; 1333         ; 4      ; COMMERCIAL
 CR     ; 141[14-6]    ; 4      ; COMMERCIAL
 CR     ; 1421         ; 4      ; COMMERCIAL
+CR     ; 1500         ; 4      ; COMMERCIAL ;           ;      ; GOVERNMENT
 CR     ; 1515         ; 4      ; COMMERCIAL
 CR     ; 1520         ; 4      ; COMMERCIAL
 CR     ; 155[05]      ; 4      ; COMMERCIAL
+CR     ; 1599         ; 4      ; COMMERCIAL ;           ;      ; GOVERNMENT
+CR     ; 1600         ; 4      ; COMMERCIAL ;           ;      ; GOVERNMENT
 CR     ; 1693         ; 4      ; COMMERCIAL
 CR     ; 1700         ; 4      ; COMMERCIAL
 CR     ; 171[79]      ; 4      ; COMMERCIAL
 CR     ; 172[02]      ; 4      ; COMMERCIAL
 CR     ; 1734         ; 4      ; COMMERCIAL
 CR     ; 1767         ; 4      ; COMMERCIAL
+CR     ; 1789         ; 4      ; COMMERCIAL ;           ;      ; GOVERNMENT
 CR     ; 1818         ; 4      ; COMMERCIAL
-CR     ; 1975         ; 4      ; COMMERCIAL
+CR     ; 4004         ; 4      ; COMMERCIAL ;           ; true ; GOVERNMENT
+CR     ; 4141         ; 4      ; COMMERCIAL ;           ; true ; GOVERNMENT
 CR     ; 911          ; 3      ; EMERGENCY  ; TOLL_FREE

@@ -1,3 +1,14 @@
+Dec 02, 2026: v9.0.45
+Code changes:
+ - Fixed FormatByPattern in the C++ version to format the extension for the requested number format, so RFC3966 output uses ";ext=" as in the Java version.
+Metadata changes:
+ - Updated phone metadata for region code(s):
+   AR, CR, DO, DZ, GE, GY, HN, IE, MR
+ - Updated short number metadata for region code(s): CR
+ - Updated geocoding data for country calling code(s): 504 (en)
+ - Updated carrier data for country calling code(s):
+   31 (en), 222 (en), 592 (en), 972 (en), 995 (en), 1809 (en)
+
 Nov 18, 2026: v9.0.44
 Code changes:
  - Fixed catastrophic backtracking in the RFC3966 phone-context domainname
