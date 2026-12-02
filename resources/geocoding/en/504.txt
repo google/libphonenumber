@@ -149,6 +149,7 @@
 504270|Olancho
 5042720|Comayagua/Choluteca/El Paraíso/Valle/La Paz/Olancho/Intibucá/
 5042721|Comayagua/Francisco Morazán
+504275|El Paraíso
 5042764|Amarat/Marcala
 5042766|Valle De Ángeles
 5042767|Ojojona

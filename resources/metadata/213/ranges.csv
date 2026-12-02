@@ -18,6 +18,7 @@ Prefix     ; Length ; Type       ; Tariff        ; Operator  ; Format         ; 
 39         ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"    ; "Skikda"
 4[0568]    ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"
 41         ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"    ; "Oran"
+4[27]      ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"    ;                               ; GOVERNMENT
 43         ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"    ; "Tlemcen"
 44         ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"    ; "Blida"                       ; WEB
 49         ; 8      ; FIXED_LINE ; STANDARD_RATE ;           ; "fmt1_2/2/2/2" ; "DZ"    ; "Adrar/Béchar/Tindouf"

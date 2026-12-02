@@ -26,12 +26,12 @@
 995500057|Cellfie
 995500058|Cellfie
 995500059|Cellfie
+99550007|Cellfie
 99550008|Cellfie
 99550009|Cellfie
-99550010|Cellfie
+9955001|Cellfie
 99550011|Silknet
 99550012|Silknet
-99550019|Cellfie
 99550020|MagtiCom
 99550022|Silknet
 9955003|Unicell Mobile
@@ -42,7 +42,8 @@
 99550055|Silknet
 99550070|Cellfie
 99550077|Silknet
-9955008|Silknet
+9955008|Cellfie
+99550088|Silknet
 99550090|Cellfie
 99550099|Silknet
 995501|Cellfie
@@ -77,7 +78,13 @@
 9955442|Cellfie
 9955443|Cellfie
 99554440|MagtiCom
+99554441|Cellfie
+99554442|Cellfie
+99554443|Cellfie
 99554444|MagtiCom
+99554445|Cellfie
+99554446|Cellfie
+99554447|Cellfie
 99554454|Silknet
 99554455|Cellfie
 9955447|Cellfie

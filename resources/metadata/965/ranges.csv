@@ -21,7 +21,7 @@ Prefix     ; Length ; Type       ; Tariff        ; Operator        ; Format     
 6100       ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ; IR21
 6111       ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ; IR21
 616[16]    ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ; IR21
-6222       ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ;            ; "Remove"
+6222       ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"
 6262       ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ; IR21
 63[36]3    ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ; IR21
 6444       ; 8      ; MOBILE     ; STANDARD_RATE ; "ooredoo"       ; "fmt1_4/3-4" ; "KW"    ; IR21       ; "IR21 dated 9/29/2019"

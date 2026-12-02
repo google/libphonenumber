@@ -68,6 +68,8 @@
 592750|Digicel Guyana
 59276|E-Networks
 592770|E-Networks
+592778|GTT
+592779|GTT
 592780|GTT
 592781|E-Networks
 592786|Digicel Guyana
