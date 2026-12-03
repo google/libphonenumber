@@ -414,5 +414,52 @@ TEST_F(RegExpAdapterTest, TestLengthMatchesToStringForInvalidUtf8) {
   }
 }
 
+TEST_F(RegExpAdapterTest, TestSetPosition) {
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    // "a1é2€3😀4": 1-byte, 2-byte, 3-byte and 4-byte (surrogate pair in UTF-16)
+    // characters, 14 bytes in total.
+    const string text =
+        "a1\xC3\xA9" "2\xE2\x82\xAC" "3\xF0\x9F\x98\x80" "4";
+    const scoped_ptr<RegExpInput> input(context.factory->CreateInput(text));
+    const scoped_ptr<const RegExp> digit(
+        context.factory->CreateRegExp("(\\d)"));
+
+    // Byte offsets of the character boundaries, visited forward, backward and
+    // out of order, including a move to the current position.
+    const int offsets[] = { 0, 2, 4, 5, 8, 9, 13, 14, 13, 9, 8, 5, 4, 2, 1, 0,
+                            14, 0, 9, 9, 2 };
+    for (size_t i = 0; i < arraysize(offsets); ++i) {
+      input->SetPosition(offsets[i]);
+      EXPECT_EQ(text.size() - offsets[i], input->Length())
+          << ErrorMessage(context);
+      EXPECT_EQ(text.substr(offsets[i]), input->ToString())
+          << ErrorMessage(context);
+    }
+
+    // Consuming starts at the new position, after a move in either direction.
+    string matched;
+    input->SetPosition(9);
+    ASSERT_TRUE(digit->FindAndConsume(input.get(), &matched))
+        << ErrorMessage(context);
+    EXPECT_EQ("4", matched) << ErrorMessage(context);
+    EXPECT_EQ(0U, input->Length()) << ErrorMessage(context);
+
+    input->SetPosition(2);
+    ASSERT_TRUE(digit->FindAndConsume(input.get(), &matched))
+        << ErrorMessage(context);
+    EXPECT_EQ("2", matched) << ErrorMessage(context);
+    EXPECT_EQ(9U, input->Length()) << ErrorMessage(context);
+
+    // A consumed position can be left and returned to.
+    input->SetPosition(8);
+    ASSERT_TRUE(digit->Consume(input.get(), &matched))
+        << ErrorMessage(context);
+    EXPECT_EQ("3", matched) << ErrorMessage(context);
+    EXPECT_EQ(5U, input->Length()) << ErrorMessage(context);
+  }
+}
+
 }  // namespace phonenumbers
 }  // namespace i18n

@@ -187,6 +187,9 @@ class PhoneNumberMatcher {
   // The text searched for phone numbers;
   const string text_;
 
+  // The full input used by the ICU candidate pattern, reused across searches.
+  scoped_ptr<RegExpInput> search_input_;
+
   // The region(country) to assume for phone numbers without an international
   // prefix.
   const string preferred_region_;

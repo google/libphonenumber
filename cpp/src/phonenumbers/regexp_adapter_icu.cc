@@ -28,6 +28,8 @@
 #include <unicode/stringpiece.h>
 #include <unicode/unistr.h>
 #include <unicode/ustring.h>
+#include <unicode/utf16.h>
+#include <unicode/utf8.h>
 
 #include "phonenumbers/base/basictypes.h"
 #include "phonenumbers/base/logging.h"
@@ -103,6 +105,27 @@ class IcuRegExpInput : public RegExpInput {
 
   virtual size_t Length() const {
     return utf8_length_ - utf8_position_;
+  }
+
+  // Walks from the current position, so the cost depends on the distance moved
+  // and not on the size of the input. 'utf8_input_' was converted from UTF-8,
+  // so it has no unpaired surrogates.
+  virtual void SetPosition(int byte_offset) {
+    DCHECK(byte_offset >= 0 &&
+           static_cast<size_t>(byte_offset) <= utf8_length_);
+    const size_t target = static_cast<size_t>(byte_offset);
+    while (utf8_position_ < target) {
+      UChar32 code_point;
+      U16_NEXT(utf8_input_.getBuffer(), position_, utf8_input_.length(),
+               code_point);
+      utf8_position_ += U8_LENGTH(code_point);
+    }
+    while (utf8_position_ > target) {
+      UChar32 code_point;
+      U16_PREV(utf8_input_.getBuffer(), 0, position_, code_point);
+      utf8_position_ -= U8_LENGTH(code_point);
+    }
+    DCHECK(utf8_position_ == target);
   }
 
   UnicodeString* Data() {

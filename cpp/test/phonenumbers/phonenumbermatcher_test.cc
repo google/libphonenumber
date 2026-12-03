@@ -584,6 +584,34 @@ TEST_F(PhoneNumberMatcherTest, FourMatchesInARow) {
   AssertMatchProperties(match, text, number4, RegionCode::US());
 }
 
+TEST_F(PhoneNumberMatcherTest, IteratesWithUtf8OffsetsAfterRejectedCandidate) {
+  const string invalid = "000-000-0000";
+  const string first = "415-666-7777";
+  const string second = "800-443-1223";
+  const string text = StrCat("é ", invalid, " <b>", first,
+                             "</b> 😀 ", second);
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(first, match.raw_string());
+  EXPECT_EQ(static_cast<int>(text.find(first)), match.start());
+  EXPECT_EQ(static_cast<int>(text.find(first) + first.size()), match.end());
+  PhoneNumber expected_first;
+  phone_util_.Parse(first, RegionCode::US(), &expected_first);
+  EXPECT_EQ(expected_first, match.number());
+
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(second, match.raw_string());
+  EXPECT_EQ(static_cast<int>(text.find(second)), match.start());
+  EXPECT_EQ(static_cast<int>(text.find(second) + second.size()), match.end());
+  PhoneNumber expected_second;
+  phone_util_.Parse(second, RegionCode::US(), &expected_second);
+  EXPECT_EQ(expected_second, match.number());
+  EXPECT_FALSE(matcher.HasNext());
+}
+
 TEST_F(PhoneNumberMatcherTest, MatchesFoundWithMultipleSpaces) {
   string number1 = "415-666-7777";
   string number2 = "800-443-1223";
