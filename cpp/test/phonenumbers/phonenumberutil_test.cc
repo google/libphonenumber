@@ -1626,6 +1626,34 @@ TEST_F(PhoneNumberUtilTest, ExtractPossibleNumber) {
                         /* "Num-１２３" */, &extracted_number);
   EXPECT_EQ("\xEF\xBC\x91\xEF\xBC\x92\xEF\xBC\x93" /* "１２３" */,
             extracted_number);
+  // Remove the content beginning at the greedy second-number separator.
+  ExtractPossibleNumber("650-253-0000 /x 212-555-1212", &extracted_number);
+  EXPECT_EQ("650-253-0000 ", extracted_number);
+  ExtractPossibleNumber("650-253-0000 /x 212-555-1212 \\x 415-555-2671",
+                        &extracted_number);
+  EXPECT_EQ("650-253-0000 /x 212-555-1212 ", extracted_number);
+  ExtractPossibleNumber("650-253-0000\n212-555-1212 /x 415-555-2671",
+                        &extracted_number);
+  EXPECT_EQ("212-555-1212 ", extracted_number);
+  // "." excludes these line terminators in ICU, but not in RE2.
+  const char* const line_terminators[] = {
+    "\f", "\r", "\r\r", "\xE2\x80\xA8" /* U+2028 */,
+    "\xE2\x80\xA9" /* U+2029 */
+  };
+  for (size_t i = 0; i < arraysize(line_terminators); ++i) {
+    const string first_line = string("650-253-0000") + line_terminators[i];
+    ExtractPossibleNumber(first_line + "212-555-1212 /x 415-555-2671",
+                          &extracted_number);
+#ifdef I18N_PHONENUMBERS_USE_RE2
+    EXPECT_EQ(first_line + "212-555-1212 ", extracted_number);
+#else
+    EXPECT_EQ("212-555-1212 ", extracted_number);
+#endif
+  }
+  ExtractPossibleNumber("650-253-0000\r\n212-555-1212 /x 415-555-2671",
+                        &extracted_number);
+  EXPECT_EQ("212-555-1212 ", extracted_number);
+
   // If not possible number present, return empty string.
   ExtractPossibleNumber("Num-....", &extracted_number);
   EXPECT_EQ("", extracted_number);

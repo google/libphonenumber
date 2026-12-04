@@ -389,6 +389,37 @@ TEST_F(PhoneNumberMatcherTest, ContainsMoreThanOneSlashInNationalNumber) {
   EXPECT_TRUE(ContainsMoreThanOneSlashInNationalNumber(number, candidate));
 }
 
+TEST_F(PhoneNumberMatcherTest, FindsPhoneNumberBeforeSecondNumberSeparator) {
+  const string text = "650-253-0000 /x 212-555-1212";
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+  ASSERT_TRUE(matcher.HasNext());
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(0, match.start());
+  EXPECT_EQ("650-253-0000 ", match.raw_string());
+  PhoneNumber expected;
+  phone_util_.Parse("650-253-0000", RegionCode::US(), &expected);
+  EXPECT_EQ(expected, match.number());
+}
+
+TEST_F(PhoneNumberMatcherTest, FindsInnerMatchesWithUtf8ByteOffsets) {
+  const string prefix = "999-999-9999 — ";
+  const string text = prefix + "６５０-２５３-００００ / 650-253-0000";
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+  ASSERT_TRUE(matcher.HasNext());
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(static_cast<int>(prefix.size() +
+                             string("６５０-２５３-００００ /").size()),
+            match.start());
+  EXPECT_EQ(" 650-253-0000", match.raw_string());
+  PhoneNumber expected;
+  phone_util_.Parse("650-253-0000", RegionCode::US(), &expected);
+  EXPECT_EQ(expected, match.number());
+}
+
 // See PhoneNumberUtilTest::ParseNationalNumber.
 TEST_F(PhoneNumberMatcherTest, FindNationalNumber) {
   // Same cases as in ParseNationalNumber.

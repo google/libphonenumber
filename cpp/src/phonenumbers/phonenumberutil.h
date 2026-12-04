@@ -810,6 +810,12 @@ class PhoneNumberUtil : public Singleton<PhoneNumberUtil> {
   // This corresponds to SECOND_NUMBER_START in the java version.
   static const char kCaptureUpToSecondNumberStart[];
 
+  // Truncates 'number' to what kCaptureUpToSecondNumberStart captures in it, or
+  // leaves it unchanged if there is no match. 'pattern' must be that regular
+  // expression, compiled with the default engine (RE2 if it is enabled).
+  static void TrimAfterSecondNumberStart(const RegExp& pattern,
+                                         string* number);
+
   // An API for validation checking.
   scoped_ptr<MatcherApi> matcher_api_;
 

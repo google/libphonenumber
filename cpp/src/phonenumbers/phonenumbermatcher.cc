@@ -690,8 +690,8 @@ bool PhoneNumberMatcher::Find(int index, PhoneNumberMatch* match) {
     int start = static_cast<int>(
         text_.length() - search_input_->Length() - candidate.length());
     // Check for extra numbers at the end.
-    reg_exps_->capture_up_to_second_number_start_pattern_->
-        PartialMatch(candidate, &candidate);
+    PhoneNumberUtil::TrimAfterSecondNumberStart(
+        *reg_exps_->capture_up_to_second_number_start_pattern_, &candidate);
     if (ExtractMatch(candidate, start, match)) {
       return true;
     }

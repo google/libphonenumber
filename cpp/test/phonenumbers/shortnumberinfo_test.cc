@@ -390,6 +390,16 @@ TEST_F(ShortNumberInfoTest, IsEmergencyNumber_US) {
   EXPECT_FALSE(short_info_.IsEmergencyNumber("999", RegionCode::US()));
 }
 
+TEST_F(ShortNumberInfoTest, IsEmergencyNumberAfterIcuDotLineTerminator) {
+#ifdef I18N_PHONENUMBERS_USE_RE2
+  EXPECT_FALSE(short_info_.IsEmergencyNumber(
+      "650" + string(2000, ' ') + "\f911 /x 112", RegionCode::US()));
+#else
+  EXPECT_TRUE(short_info_.IsEmergencyNumber(
+      "650" + string(2000, ' ') + "\f911 /x 112", RegionCode::US()));
+#endif
+}
+
 TEST_F(ShortNumberInfoTest, IsEmergencyNumberLongNumber_US) {
   EXPECT_FALSE(short_info_.IsEmergencyNumber("9116666666", RegionCode::US()));
   EXPECT_FALSE(short_info_.IsEmergencyNumber("1126666666", RegionCode::US()));
