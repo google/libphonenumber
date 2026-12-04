@@ -3905,6 +3905,13 @@ function testParseWithPhoneContext() {
   assertTrue(NZ_NUMBER.equals(
       phoneUtil.parse("tel:033316005;phone-context=a--z", RegionCode.NZ)));
 
+  // The "tel:" scheme prefix is only recognised when it precedes the
+  // phone-context. A "tel:" that appears afterwards, here inside an
+  // isdn-subaddress, is part of the parameters and the national number still
+  // starts at the beginning of the input.
+  assertTrue(NZ_NUMBER.equals(phoneUtil.parse(
+      "033316005;phone-context=+64;isub=tel:123", RegionCode.ZZ)));
+
   // Invalid descriptor
   assertThrowsForInvalidPhoneContext("tel:033316005;phone-context=");
   assertThrowsForInvalidPhoneContext("tel:033316005;phone-context=+");

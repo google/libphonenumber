@@ -4867,6 +4867,16 @@ TEST_F(PhoneNumberUtilTest, ParseWithPhoneContext) {
             phone_util_.Parse("tel:033316005;phone-context=a--z",
                               RegionCode::NZ(), &actual_number));
   EXPECT_EQ(expected_number, actual_number);
+  actual_number.Clear();
+
+  // The "tel:" scheme prefix is only recognised when it precedes the
+  // phone-context. A "tel:" that appears afterwards, here inside an
+  // isdn-subaddress, is part of the parameters and the national number still
+  // starts at the beginning of the input.
+  EXPECT_EQ(PhoneNumberUtil::NO_PARSING_ERROR,
+            phone_util_.Parse("033316005;phone-context=+64;isub=tel:123",
+                              RegionCode::ZZ(), &actual_number));
+  EXPECT_EQ(expected_number, actual_number);
 
   // Invalid descriptor
   AssertThrowsForInvalidPhoneContext("tel:033316005;phone-context=");
