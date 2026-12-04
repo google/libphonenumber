@@ -4508,11 +4508,20 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.buildNationalNumberForParsing_ =
         // In that case, we append everything from the beginning.
         var indexOfRfc3966Prefix = numberToParse.indexOf(
             i18n.phonenumbers.PhoneNumberUtil.RFC3966_PREFIX_);
-        var indexOfNationalNumber = (indexOfRfc3966Prefix >= 0) ?
-            indexOfRfc3966Prefix +
-            i18n.phonenumbers.PhoneNumberUtil.RFC3966_PREFIX_.length : 0;
         var indexOfPhoneContext = numberToParse.indexOf(
             i18n.phonenumbers.PhoneNumberUtil.RFC3966_PHONE_CONTEXT_);
+        var indexOfNationalNumber = 0;
+        if (indexOfRfc3966Prefix >= 0) {
+          var startOfNationalNumber = indexOfRfc3966Prefix +
+              i18n.phonenumbers.PhoneNumberUtil.RFC3966_PREFIX_.length;
+          // Only a "tel:" that precedes the phone-context is the RFC3966 scheme
+          // prefix. A later occurrence, for example inside an isdn-subaddress,
+          // is part of the parameters and is treated the same way as a missing
+          // prefix.
+          if (startOfNationalNumber <= indexOfPhoneContext) {
+            indexOfNationalNumber = startOfNationalNumber;
+          }
+        }
         nationalNumber.append(numberToParse.substring(indexOfNationalNumber,
             indexOfPhoneContext));
       } else {
