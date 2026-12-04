@@ -18,6 +18,7 @@
 #include "phonenumbers/regexp_adapter.h"
 
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -216,6 +217,84 @@ TEST_F(RegExpAdapterTest, TestPartialMatch) {
     EXPECT_FALSE(reg_exp->PartialMatch("[]", &matched))
         << ErrorMessage(context);
     EXPECT_EQ("", matched) << ErrorMessage(context);
+  }
+}
+
+TEST_F(RegExpAdapterTest, TestRepeatedUseOfSameRegExp) {
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    const RegExp& reg_exp = *context.parentheses_digits;
+    string matched;
+
+    // Inputs of different lengths, with a failed match in between, must not
+    // leak state from one call to the next.
+    EXPECT_TRUE(reg_exp.PartialMatch("a (1234567) b", &matched))
+        << ErrorMessage(context);
+    EXPECT_EQ("1234567", matched) << ErrorMessage(context);
+    EXPECT_FALSE(reg_exp.PartialMatch("(x)", &matched))
+        << ErrorMessage(context);
+    EXPECT_TRUE(reg_exp.PartialMatch("(1)", &matched)) << ErrorMessage(context);
+    EXPECT_EQ("1", matched) << ErrorMessage(context);
+
+    scoped_ptr<RegExpInput> input(context.factory->CreateInput("(1)(22)x(3)"));
+    EXPECT_TRUE(reg_exp.Consume(input.get(), true, &matched, NULL, NULL, NULL,
+                                NULL, NULL))
+        << ErrorMessage(context);
+    EXPECT_EQ("1", matched) << ErrorMessage(context);
+    EXPECT_TRUE(reg_exp.Consume(input.get(), true, &matched, NULL, NULL, NULL,
+                                NULL, NULL))
+        << ErrorMessage(context);
+    EXPECT_EQ("22", matched) << ErrorMessage(context);
+    EXPECT_FALSE(reg_exp.Consume(input.get(), true, &matched, NULL, NULL, NULL,
+                                 NULL, NULL))
+        << ErrorMessage(context);
+    EXPECT_TRUE(reg_exp.Consume(input.get(), false, &matched, NULL, NULL, NULL,
+                                NULL, NULL))
+        << ErrorMessage(context);
+    EXPECT_EQ("3", matched) << ErrorMessage(context);
+
+    string replaced = "(1)(2)";
+    EXPECT_TRUE(reg_exp.GlobalReplace(&replaced, "x")) << ErrorMessage(context);
+    EXPECT_EQ("xx", replaced) << ErrorMessage(context);
+  }
+}
+
+TEST_F(RegExpAdapterTest, TestConcurrentUseOfSameRegExp) {
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    const RegExp& reg_exp = *context.parentheses_digits;
+    const int kThreads = 8;
+    const int kIterations = 2000;
+    int failures[kThreads] = {};
+
+    std::vector<std::thread> threads;
+    for (int t = 0; t < kThreads; ++t) {
+      threads.push_back(std::thread([&reg_exp, &context, &failures, t]() {
+        const string digits = StrCat(t, t * 7, t * 13);
+        for (int i = 0; i < kIterations; ++i) {
+          string matched;
+          if (!reg_exp.PartialMatch(StrCat("x(", digits, ")y"), &matched) ||
+              matched != digits) {
+            ++failures[t];
+          }
+          scoped_ptr<RegExpInput> input(
+              context.factory->CreateInput(StrCat("(", digits, ")")));
+          if (!reg_exp.Consume(input.get(), true, &matched, NULL, NULL, NULL,
+                               NULL, NULL) ||
+              matched != digits) {
+            ++failures[t];
+          }
+        }
+      }));
+    }
+    for (std::thread& thread : threads) {
+      thread.join();
+    }
+    for (int t = 0; t < kThreads; ++t) {
+      EXPECT_EQ(0, failures[t]) << ErrorMessage(context);
+    }
   }
 }
 
