@@ -113,6 +113,16 @@ i18n.phonenumbers.PhoneNumberUtil.MIN_LENGTH_FOR_NSN_ = 2;
  */
 i18n.phonenumbers.PhoneNumberUtil.MAX_LENGTH_FOR_NSN_ = 17;
 
+/**
+ * The largest integer a JavaScript number holds exactly (2^53 - 1). National
+ * numbers above this cannot be stored in a PhoneNumber without being rounded.
+ *
+ * @const
+ * @type {number}
+ * @private
+ */
+i18n.phonenumbers.PhoneNumberUtil.MAX_SAFE_INTEGER_ = 9007199254740991;
+
 
 /**
  * The maximum length of the country calling code.
@@ -4397,7 +4407,16 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.parseHelper_ =
   }
   i18n.phonenumbers.PhoneNumberUtil.setItalianLeadingZerosForPhoneNumber_(
       normalizedNationalNumberStr, phoneNumber);
-  phoneNumber.setNationalNumber(parseInt(normalizedNationalNumberStr, 10));
+  /** @type {number} */
+  var nationalNumber = parseInt(normalizedNationalNumberStr, 10);
+  // A JavaScript number is a double, so a national number longer than 15 or so
+  // digits can be rounded to a different value (the Java and C++ versions use
+  // a 64-bit integer and keep up to 17 digits exactly). Treat those as too long
+  // rather than silently changing the digits.
+  if (nationalNumber > i18n.phonenumbers.PhoneNumberUtil.MAX_SAFE_INTEGER_) {
+    throw new Error(i18n.phonenumbers.Error.TOO_LONG);
+  }
+  phoneNumber.setNationalNumber(nationalNumber);
   return phoneNumber;
 };
 
