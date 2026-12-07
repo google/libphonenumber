@@ -161,6 +161,36 @@ i18n.phonenumbers.PhoneNumberUtil.MOBILE_TOKEN_MAPPINGS_ = {
 
 
 /**
+ * Set of country codes that have geographically assigned mobile numbers (see
+ * GEO_MOBILE_COUNTRIES_ below) which are not based on *area codes*. For
+ * example, in China mobile numbers start with a carrier indicator, and beyond
+ * that are geographically assigned: this carrier indicator is not considered to
+ * be an area code.
+ *
+ * @const
+ * @type {!Array.<number>}
+ * @private
+ */
+i18n.phonenumbers.PhoneNumberUtil
+    .GEO_MOBILE_COUNTRIES_WITHOUT_MOBILE_AREA_CODES_ = [
+  86  // China
+];
+
+
+/**
+ * Set of country codes that don't have a national prefix, but have area codes.
+ *
+ * @const
+ * @type {!Array.<number>}
+ * @private
+ */
+i18n.phonenumbers.PhoneNumberUtil
+    .COUNTRIES_WITHOUT_NATIONAL_PREFIX_WITH_AREA_CODES_ = [
+  52  // Mexico
+];
+
+
+/**
  * Set of country calling codes that have geographically assigned mobile
  * numbers. This may not be complete; we add calling codes case by case, as we
  * find geographical mobile numbers or hear from user reports.
@@ -172,7 +202,9 @@ i18n.phonenumbers.PhoneNumberUtil.MOBILE_TOKEN_MAPPINGS_ = {
 i18n.phonenumbers.PhoneNumberUtil.GEO_MOBILE_COUNTRIES_ = [
   52,  // Mexico
   54,  // Argentina
-  55  // Brazil
+  55,  // Brazil
+  62,  // Indonesia: some prefixes only (fixed CMDA wireless)
+  86  // China (see GEO_MOBILE_COUNTRIES_WITHOUT_MOBILE_AREA_CODES_)
 ];
 
 
@@ -1347,10 +1379,30 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.getLengthOfGeographicalAreaCode =
   if (metadata == null) {
     return 0;
   }
+  /** @type {i18n.phonenumbers.PhoneNumberType} */
+  var type = this.getNumberType(number);
+  /** @type {number} */
+  var countryCallingCode = number.getCountryCodeOrDefault();
   // If a country doesn't use a national prefix, and this number doesn't have
   // an Italian leading zero, we assume it is a closed dialling plan with no
   // area codes.
-  if (!metadata.hasNationalPrefix() && !number.hasItalianLeadingZero()) {
+  // Note: this is our general assumption, but there are exceptions which are
+  // tracked in COUNTRIES_WITHOUT_NATIONAL_PREFIX_WITH_AREA_CODES_.
+  if (!metadata.hasNationalPrefix() && !number.hasItalianLeadingZero() &&
+      !i18n.phonenumbers.PhoneNumberUtil
+           .COUNTRIES_WITHOUT_NATIONAL_PREFIX_WITH_AREA_CODES_.includes(
+               countryCallingCode)) {
+    return 0;
+  }
+
+  if (type == i18n.phonenumbers.PhoneNumberType.MOBILE &&
+      // Note this is a rough heuristic; it doesn't cover Indonesia well, for
+      // example, where area codes are present for some mobile phones but not
+      // for others. We have no better way of representing this in the
+      // metadata at this point.
+      i18n.phonenumbers.PhoneNumberUtil
+          .GEO_MOBILE_COUNTRIES_WITHOUT_MOBILE_AREA_CODES_.includes(
+              countryCallingCode)) {
     return 0;
   }
 
