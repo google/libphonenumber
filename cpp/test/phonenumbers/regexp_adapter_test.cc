@@ -347,5 +347,72 @@ TEST_F(RegExpAdapterTest, TestUtf8) {
   }
 }
 
+TEST_F(RegExpAdapterTest, TestLengthWithMultibyteUtf8) {
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    // "aé1€2😀3": 1-byte, 2-byte, 3-byte and 4-byte (surrogate pair in UTF-16)
+    // characters, 13 bytes in total.
+    const scoped_ptr<RegExpInput> input(context.factory->CreateInput(
+        "a\xC3\xA9" "1\xE2\x82\xAC" "2\xF0\x9F\x98\x80" "3"));
+    EXPECT_EQ(13U, input->Length()) << ErrorMessage(context);
+    EXPECT_EQ(input->ToString().length(), input->Length())
+        << ErrorMessage(context);
+
+    // A failed match doesn't change the length.
+    EXPECT_FALSE(context.single_digit->Consume(input.get()))
+        << ErrorMessage(context);
+    EXPECT_EQ(13U, input->Length()) << ErrorMessage(context);
+
+    // A successful anchored match consumes "aé".
+    const scoped_ptr<const RegExp> leading_letters(
+        context.factory->CreateRegExp("a\xC3\xA9"));
+    ASSERT_TRUE(leading_letters->Consume(input.get())) << ErrorMessage(context);
+    EXPECT_EQ(10U, input->Length()) << ErrorMessage(context);  // "1€2😀3"
+    EXPECT_EQ(input->ToString().length(), input->Length())
+        << ErrorMessage(context);
+
+    const size_t expected_lengths[] = {
+        9,  // "€2😀3"
+        5,  // "😀3"
+        0,  // ""
+    };
+    for (size_t i = 0; i < arraysize(expected_lengths); ++i) {
+      ASSERT_TRUE(context.single_digit->FindAndConsume(input.get(), NULL))
+          << ErrorMessage(context);
+      EXPECT_EQ(expected_lengths[i], input->Length()) << ErrorMessage(context);
+      EXPECT_EQ(input->ToString().length(), input->Length())
+          << ErrorMessage(context);
+    }
+    EXPECT_FALSE(context.single_digit->FindAndConsume(input.get(), NULL))
+        << ErrorMessage(context);
+    EXPECT_EQ(0U, input->Length()) << ErrorMessage(context);
+  }
+}
+
+TEST_F(RegExpAdapterTest, TestLengthOfEmptyInput) {
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    const scoped_ptr<RegExpInput> input(context.factory->CreateInput(""));
+    EXPECT_EQ(0U, input->Length()) << ErrorMessage(context);
+  }
+}
+
+TEST_F(RegExpAdapterTest, TestLengthMatchesToStringForInvalidUtf8) {
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    const scoped_ptr<RegExpInput> input(
+        context.factory->CreateInput("\xFF" "1\xC3" "2"));
+    EXPECT_EQ(input->ToString().length(), input->Length())
+        << ErrorMessage(context);
+    ASSERT_TRUE(context.single_digit->FindAndConsume(input.get(), NULL))
+        << ErrorMessage(context);
+    EXPECT_EQ(input->ToString().length(), input->Length())
+        << ErrorMessage(context);
+  }
+}
+
 }  // namespace phonenumbers
 }  // namespace i18n

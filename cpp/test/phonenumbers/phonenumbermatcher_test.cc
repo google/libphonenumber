@@ -14,6 +14,7 @@
 
 #include "phonenumbers/phonenumbermatcher.h"
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -1256,6 +1257,91 @@ TEST_F(PhoneNumberMatcherTest, DoubleIteration_WithNextOnly) {
   EXPECT_TRUE(matcher->Next(&match));
   EXPECT_TRUE(matcher->Next(&match));
   EXPECT_FALSE(matcher->Next(&match));
+}
+
+TEST_F(PhoneNumberMatcherTest, MatchOffsetsAfterMultibyteText) {
+  // "電話99q😀 650-253-4561 é 455-234-3451": the offsets are in UTF-8 bytes, so
+  // the 3-byte, 4-byte and 2-byte characters preceding the numbers count for
+  // 3, 4 and 2 respectively. The rejected candidate "99" makes the first Find()
+  // advance through the input more than once before finding a match.
+  const string text =
+      "\xE9\x9B\xBB\xE8\xA9\xB1"
+      "99q\xF0\x9F\x98\x80 650-253-4561 \xC3\xA9 455-234-3451";
+  const string region = RegionCode::US();
+  PhoneNumber number1;
+  number1.set_country_code(phone_util_.GetCountryCodeForRegion(region));
+  number1.set_national_number(6502534561ULL);
+  PhoneNumberMatch match1(14, "650-253-4561", number1);
+
+  PhoneNumber number2;
+  number2.set_country_code(phone_util_.GetCountryCodeForRegion(region));
+  number2.set_national_number(4552343451ULL);
+  PhoneNumberMatch match2(30, "455-234-3451", number2);
+
+  PhoneNumberMatcher matcher(phone_util_, text, region,
+                             PhoneNumberMatcher::VALID, 100);
+
+  PhoneNumberMatch actual_match1;
+  PhoneNumberMatch actual_match2;
+  ASSERT_TRUE(matcher.Next(&actual_match1));
+  ASSERT_TRUE(matcher.Next(&actual_match2));
+  EXPECT_TRUE(match1.Equals(actual_match1))
+      << "Got: " << actual_match1.ToString();
+  EXPECT_TRUE(match2.Equals(actual_match2))
+      << "Got: " << actual_match2.ToString();
+  EXPECT_FALSE(matcher.HasNext());
+}
+
+TEST_F(PhoneNumberMatcherTest, LongInputWithManyCandidates) {
+  // Each "99" is a candidate that is rejected.
+  string text;
+  for (int i = 0; i < 170000; ++i) {
+    text.append("99q");
+  }
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID,
+                             std::numeric_limits<int>::max());
+  EXPECT_FALSE(matcher.HasNext());
+}
+
+TEST_F(PhoneNumberMatcherTest, TimeStampsSuffixAndLargeInput) {
+  PhoneNumberMatch match;
+  const string text_with_timestamp_and_number =
+      "2014-01-02 08:00 and 2014-01-02 08:59 Call 415-666-7777";
+  scoped_ptr<PhoneNumberMatcher> matcher(
+      GetMatcherWithLeniency(text_with_timestamp_and_number, RegionCode::US(),
+                             PhoneNumberMatcher::VALID));
+  ASSERT_TRUE(matcher->Next(&match));
+  AssertMatchProperties(match, text_with_timestamp_and_number, "415-666-7777",
+                        RegionCode::US());
+  EXPECT_FALSE(matcher->HasNext());
+
+  // Timestamp-like candidates at the end of the input, with fewer than 3
+  // trailing chars, or with a non-matching suffix are still returned.
+  const char* const texts_with_timestamp_like_numbers[] = {
+      "2012-01-02 08", "2012-01-02 08:", "2012-01-02 08:0", "2012-01-02 08:60",
+      "2012-01-02 08 PM"};
+  for (size_t i = 0; i < arraysize(texts_with_timestamp_like_numbers); ++i) {
+    const string text = texts_with_timestamp_like_numbers[i];
+    matcher.reset(GetMatcherWithLeniency(text, RegionCode::US(),
+                                         PhoneNumberMatcher::VALID));
+    ASSERT_TRUE(matcher->Next(&match)) << text;
+    AssertMatchProperties(match, text, "2012-01-02 08", RegionCode::US());
+  }
+
+  // Many timestamp-like candidates in a large input.
+  string large_text;
+  for (int i = 0; i < 20000; ++i) {
+    large_text.append("2014-01-02 08:00, ");
+  }
+  large_text.append("415-666-7777");
+  PhoneNumberMatcher large_text_matcher(phone_util_, large_text,
+                                        RegionCode::US(),
+                                        PhoneNumberMatcher::VALID,
+                                        1000000 /* max_tries */);
+  ASSERT_TRUE(large_text_matcher.Next(&match));
+  AssertMatchProperties(match, large_text, "415-666-7777", RegionCode::US());
+  EXPECT_FALSE(large_text_matcher.HasNext());
 }
 
 }  // namespace phonenumbers

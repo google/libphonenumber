@@ -65,6 +65,11 @@ namespace i18n {
 namespace phonenumbers {
 
 namespace {
+// The length in bytes of a match of the time_stamps_suffix_ pattern below
+// (:[0-5][0-9]). The pattern only accepts ASCII digits, like the Java version,
+// so a match is always exactly this many bytes long.
+const size_t kTimeStampsSuffixLength = 3;
+
 // Returns a regular expression quantifier with an upper and lower limit.
 string Limit(int lower, int upper) {
   DCHECK_GE(lower, 0);
@@ -310,7 +315,7 @@ class PhoneNumberMatcherRegExps : public Singleton<PhoneNumberMatcherRegExps> {
             "(?:[01]?\\d/[0-3]?\\d))/(?:[12]\\d)?\\d{2}")),
         time_stamps_(regexp_factory_->CreateRegExp(
             "[12]\\d{3}[-/]?[01]\\d[-/]?[0-3]\\d +[0-2]\\d$")),
-        time_stamps_suffix_(regexp_factory_->CreateRegExp(":[0-5]\\d")),
+        time_stamps_suffix_(regexp_factory_->CreateRegExp(":[0-5][0-9]")),
         matching_brackets_(regexp_factory_->CreateRegExp(
             StrCat(leading_maybe_matched_bracket_, non_parens_, "+",
                    bracket_pairs_, non_parens_, "*"))),
@@ -587,7 +592,7 @@ bool PhoneNumberMatcher::ExtractInnerMatch(const string& candidate, int offset,
     while ((*regex)->FindAndConsume(candidate_input.get(), &group) &&
            max_tries_ > 0) {
       int group_start_index = static_cast<int>(candidate.length() -
-          candidate_input->ToString().length() - group.length());
+          candidate_input->Length() - group.length());
       if (is_first_match) {
         // We should handle any group before this one too.
         string first_group_only = candidate.substr(0, group_start_index);
@@ -620,9 +625,11 @@ bool PhoneNumberMatcher::ExtractMatch(const string& candidate, int offset,
 
   // Skip potential time-stamps.
   if (reg_exps_->time_stamps_->PartialMatch(candidate)) {
+    // Only the first few characters after the candidate can be matched by
+    // time_stamps_suffix_, so there is no need to copy the rest of the text.
     scoped_ptr<RegExpInput> following_text(
         reg_exps_->regexp_factory_->CreateInput(
-            text_.substr(offset + candidate.size())));
+            text_.substr(offset + candidate.size(), kTimeStampsSuffixLength)));
     if (reg_exps_->time_stamps_suffix_->Consume(following_text.get())) {
       return false;
     }
@@ -679,7 +686,8 @@ bool PhoneNumberMatcher::Find(int index, PhoneNumberMatch* match) {
   string candidate;
   while ((max_tries_ > 0) &&
          reg_exps_->pattern_->FindAndConsume(text.get(), &candidate)) {
-    int start = static_cast<int>(text_.length() - text->ToString().length() - candidate.length());
+    int start = static_cast<int>(
+        text_.length() - text->Length() - candidate.length());
     // Check for extra numbers at the end.
     reg_exps_->capture_up_to_second_number_start_pattern_->
         PartialMatch(candidate, &candidate);
