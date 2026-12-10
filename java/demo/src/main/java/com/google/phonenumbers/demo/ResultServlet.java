@@ -70,14 +70,14 @@ public class ResultServlet extends HttpServlet {
           if (fieldName.equals("phoneNumber")) {
             phoneNumber = Streams.asString(in, UTF_8.name());
           } else if (fieldName.equals("defaultCountry")) {
-            defaultCountry = Streams.asString(in).toUpperCase();
+            defaultCountry = Streams.asString(in).toUpperCase(Locale.ROOT);
           } else if (fieldName.equals("languageCode")) {
-            String languageEntered = Streams.asString(in).toLowerCase();
+            String languageEntered = Streams.asString(in).toLowerCase(Locale.ROOT);
             if (languageEntered.length() > 0) {
               languageCode = languageEntered;
             }
           } else if (fieldName.equals("regionCode")) {
-            regionCode = Streams.asString(in).toUpperCase();
+            regionCode = Streams.asString(in).toUpperCase(Locale.ROOT);
           }
         } else {
           try {
