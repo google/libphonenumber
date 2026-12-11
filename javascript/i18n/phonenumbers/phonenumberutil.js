@@ -3395,6 +3395,10 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.isNANPACountry = function(
  * @return {boolean} true if the number is a valid vanity number.
  */
 i18n.phonenumbers.PhoneNumberUtil.prototype.isAlphaNumber = function(number) {
+  if (number.length >
+      i18n.phonenumbers.PhoneNumberUtil.MAX_INPUT_STRING_LENGTH_) {
+    return false;
+  }
   if (!i18n.phonenumbers.PhoneNumberUtil.isViablePhoneNumber(number)) {
     // Number is too short, or doesn't match the basic phone number pattern.
     return false;

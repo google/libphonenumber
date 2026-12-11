@@ -1,1 +1,3 @@
-
+Code changes:
+ - Bounded the input length in isAlphaNumber in the JavaScript version to
+   250 characters, matching the Java and C++ versions.

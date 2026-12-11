@@ -4320,3 +4320,15 @@ function testIsAlphaNumber() {
   assertFalse(phoneUtil.isAlphaNumber('1800 123-1234 extension: 1234'));
   assertFalse(phoneUtil.isAlphaNumber('+800 1234-1234'));
 }
+
+function testIsAlphaNumberTooLong() {
+  // Over-long input is rejected up front, mirroring MAX_INPUT_STRING_LENGTH in
+  // the Java port. Without the bound, the number below would be accepted: it
+  // is viable and ends with letters.
+  /** @type {string} */
+  var tooLong = new Array(252).join('1') + 'FLOWERS';
+  assertFalse(phoneUtil.isAlphaNumber(tooLong));
+
+  // A long number with no letters is not an alpha number either.
+  assertFalse(phoneUtil.isAlphaNumber(new Array(252).join('1')));
+}
