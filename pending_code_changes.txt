@@ -1,3 +1,6 @@
 Code changes:
  - Bounded the input length in isAlphaNumber in the JavaScript version to
    250 characters, matching the Java and C++ versions.
+ - Built the set of alpha characters accepted in phone numbers with a locale independent
+   lower-case conversion in the Java version, so RFC3966 phone-context domains and alpha
+   numbers are validated the same way under every default locale.

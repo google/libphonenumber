@@ -30,6 +30,7 @@ import com.google.i18n.phonenumbers.Phonenumber.PhoneNumber.CountryCodeSource;
 import com.google.i18n.phonenumbers.metadata.source.MetadataSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.junit.Assert;
@@ -442,6 +443,25 @@ public class PhoneNumberUtilTest extends TestMetadataTestCase {
     assertNotNull(phoneUtil.getExampleNumberForType(PhoneNumberType.FIXED_LINE));
     assertNotNull(phoneUtil.getExampleNumberForType(PhoneNumberType.MOBILE));
     assertNotNull(phoneUtil.getExampleNumberForType(PhoneNumberType.PREMIUM_RATE));
+  }
+
+  public void testCreateValidAlphaIsIndependentOfDefaultLocale() {
+    Locale originalLocale = Locale.getDefault();
+    try {
+      // In this locale String.toLowerCase() maps "I" to the dotless "i" (U+0131), which would
+      // drop "i" from the character classes used to validate phone numbers and RFC3966
+      // phone-context domains.
+      Locale.setDefault(new Locale("tr", "TR"));
+      String validAlpha = PhoneNumberUtil.createValidAlpha();
+      for (char c = 'A'; c <= 'Z'; c++) {
+        assertTrue("missing " + c, validAlpha.indexOf(c) != -1);
+        assertTrue("missing " + Character.toLowerCase(c),
+                   validAlpha.indexOf(Character.toLowerCase(c)) != -1);
+      }
+      assertEquals(2 * 26, validAlpha.length());
+    } finally {
+      Locale.setDefault(originalLocale);
+    }
   }
 
   public void testConvertAlphaCharactersInNumber() {

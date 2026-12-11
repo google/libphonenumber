@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -245,10 +246,7 @@ public class PhoneNumberUtil {
 
   private static final String DIGITS = "\\p{Nd}";
   // We accept alpha characters in phone numbers, ASCII only, upper and lower case.
-  private static final String VALID_ALPHA =
-      Arrays.toString(ALPHA_MAPPINGS.keySet().toArray()).replaceAll("[, \\[\\]]", "")
-      + Arrays.toString(ALPHA_MAPPINGS.keySet().toArray())
-          .toLowerCase().replaceAll("[, \\[\\]]", "");
+  private static final String VALID_ALPHA = createValidAlpha();
   static final String PLUS_CHARS = "+\uFF0B";
   static final Pattern PLUS_CHARS_PATTERN = Pattern.compile("[" + PLUS_CHARS + "]+");
   private static final Pattern SEPARATOR_PATTERN = Pattern.compile("[" + VALID_PUNCTUATION + "]+");
@@ -330,6 +328,19 @@ public class PhoneNumberUtil {
   private static final String RFC3966_DOMAINNAME =
       "^(" + RFC3966_DOMAINLABEL + "\\.)*" + RFC3966_TOPLABEL + "\\.?$";
   static final Pattern RFC3966_DOMAINNAME_PATTERN = Pattern.compile(RFC3966_DOMAINNAME);
+
+  /**
+   * Helper initialiser method to create the set of alpha characters accepted in phone numbers,
+   * in upper and then lower case. Only ASCII letters are accepted, so the lower-case conversion
+   * uses Locale.ROOT rather than the default locale, which would otherwise map "I" to the
+   * dotless "i" (U+0131) in Turkish and Azerbaijani locales.
+   */
+  // @VisibleForTesting
+  static String createValidAlpha() {
+    String upperCaseAlpha =
+        Arrays.toString(ALPHA_MAPPINGS.keySet().toArray()).replaceAll("[, \\[\\]]", "");
+    return upperCaseAlpha + upperCaseAlpha.toLowerCase(Locale.ROOT);
+  }
 
   /**
    * Helper method for constructing regular expressions for parsing. Creates an expression that
