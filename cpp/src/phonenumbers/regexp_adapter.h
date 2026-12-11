@@ -42,6 +42,11 @@ class RegExpInput {
 
   // Converts to a C++ string.
   virtual string ToString() const = 0;
+
+  // Returns the length in bytes of the UTF-8 representation of the remaining
+  // input, i.e. the same value as ToString().length(). Implementations should
+  // override this to avoid materializing the remaining input.
+  virtual size_t Length() const { return ToString().length(); }
 };
 
 // The regular expression abstract class. It supports only functions used in

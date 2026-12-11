@@ -42,6 +42,10 @@ class RE2RegExpInput : public RegExpInput {
     return utf8_input_.ToString();
   }
 
+  virtual size_t Length() const {
+    return utf8_input_.length();
+  }
+
   StringPiece* Data() {
     return &utf8_input_;
   }
