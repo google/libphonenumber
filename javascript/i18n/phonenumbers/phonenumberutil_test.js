@@ -2999,6 +2999,26 @@ function testParseMaliciousInput() {
   }
 }
 
+function testParseNationalNumberTooLargeForDouble() {
+  // 16 and 17 digit national numbers above 2^53 cannot be held exactly in a
+  // JavaScript number, so parsing must fail instead of changing the digits.
+  var tooLarge = ['+449913569377234567', '+449913569377234568'];
+  for (var i = 0; i < tooLarge.length; i++) {
+    try {
+      phoneUtil.parse(tooLarge[i], RegionCode.ZZ);
+      fail('This should not parse without throwing an exception ' + tooLarge[i]);
+    } catch (e) {
+      assertEquals(
+          'Wrong error type stored in exception.',
+          i18n.phonenumbers.Error.TOO_LONG, e.message);
+    }
+  }
+  // 15 digits are always exact.
+  assertEquals(
+      123456789012345,
+      phoneUtil.parse('+44123456789012345', RegionCode.ZZ).getNationalNumber());
+}
+
 function testParseWithInternationalPrefixes() {
   assertTrue(
       US_NUMBER.equals(phoneUtil.parse('+1 (650) 253-0000', RegionCode.NZ)));
