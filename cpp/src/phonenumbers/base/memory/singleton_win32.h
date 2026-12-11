@@ -15,9 +15,6 @@
 #ifndef I18N_PHONENUMBERS_BASE_MEMORY_SINGLETON_WIN32_H_
 #define I18N_PHONENUMBERS_BASE_MEMORY_SINGLETON_WIN32_H_
 
-#include <windows.h>
-#include <synchapi.h>
-
 #include "phonenumbers/base/basictypes.h"
 
 namespace i18n {
@@ -30,38 +27,13 @@ class Singleton {
   virtual ~Singleton() {}
 
   static T* GetInstance() {
-    if (once_init_) {
-      EnterCriticalSection(&critical_section_);
-      if (once_init_) {
-        Init();
-        once_init_ = false;
-      }
-      LeaveCriticalSection(&critical_section_);
-    }
-    return instance_;
+    static T* const instance = new T();  // Intentionally never destroyed.
+    return instance;
   }
 
  private:
   DISALLOW_COPY_AND_ASSIGN(Singleton);
-
-  static void Init() {
-    instance_ = new T();
-  }
-
-  static T* instance_;  // Leaky singleton.
-  static CRITICAL_SECTION critical_section_;
-  static bool once_init_;
 };
-
-static bool perform_init_crit(CRITICAL_SECTION& cs)
-{
-  InitializeCriticalSection(&cs);
-  return true;
-}
-
-template <class T> T* Singleton<T>::instance_;
-template <class T> CRITICAL_SECTION Singleton<T>::critical_section_;
-template <class T> bool Singleton<T>::once_init_=perform_init_crit(Singleton<T>::critical_section_);
 
 }  // namespace phonenumbers
 }  // namespace i18n
