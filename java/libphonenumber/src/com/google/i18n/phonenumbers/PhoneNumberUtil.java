@@ -799,7 +799,7 @@ public class PhoneNumberUtil {
    */
   static StringBuilder normalize(StringBuilder number) {
     if (hasAtLeastThreeAlphaChars(number)) {
-      number.replace(0, number.length(), normalizeHelper(number, ALPHA_PHONE_MAPPINGS, true));
+      number.replace(0, number.length(), normalizeAlphaNumber(number));
     } else {
       number.replace(0, number.length(), normalizeDigitsOnly(number));
     }
@@ -815,6 +815,28 @@ public class PhoneNumberUtil {
    */
   public static String normalizeDigitsOnly(CharSequence number) {
     return normalizeDigits(number, false /* strip non-digits */).toString();
+  }
+
+  /**
+   * Converts letters to keypad digits and any Unicode decimal digit (wide-ascii, Arabic-Indic,
+   * etc.) to its European equivalent, dropping everything else. Used for vanity numbers so that
+   * non-ASCII digits are not silently lost.
+   */
+  private static String normalizeAlphaNumber(CharSequence number) {
+    StringBuilder normalized = new StringBuilder(number.length());
+    for (int i = 0; i < number.length(); i++) {
+      char c = number.charAt(i);
+      int digit = Character.digit(c, 10);
+      if (digit != -1) {
+        normalized.append(digit);
+      } else {
+        Character mapped = ALPHA_MAPPINGS.get(Character.toUpperCase(c));
+        if (mapped != null) {
+          normalized.append(mapped);
+        }
+      }
+    }
+    return normalized.toString();
   }
 
   static StringBuilder normalizeDigits(CharSequence number, boolean keepNonDigits) {
