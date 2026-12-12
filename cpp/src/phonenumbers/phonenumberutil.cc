@@ -121,6 +121,12 @@ const char kPossibleCharsAfterExtLabel[] =
     "[:\\.\xEF\xBC\x8E]?[ \xC2\xA0\\t,-]*";
 const char kOptionalExtSuffix[] = "#?";
 
+// Mirror of MAX_INPUT_STRING_LENGTH in the Java port: the longest input Parse()
+// and IsAlphaNumber() will look at. Anything longer cannot be a phone number,
+// and rejecting it up front keeps the regular expressions used while parsing
+// off strings whose length we do not control.
+const size_t kMaxInputStringLength = 250;
+
 bool LoadCompiledInMetadata(PhoneMetadataCollection* metadata) {
   MetadataBytes bytes = GetMetadata();
   if (!metadata->ParseFromArray(bytes.data(), bytes.size())) {
@@ -2288,6 +2294,11 @@ PhoneNumberUtil::ErrorType PhoneNumberUtil::ParseHelper(
     PhoneNumber* phone_number) const {
   DCHECK(phone_number);
 
+  if (number_to_parse.length() > kMaxInputStringLength) {
+    VLOG(2) << "The string supplied was too long to parse.";
+    return TOO_LONG_NSN;
+  }
+
   string national_number;
   PhoneNumberUtil::ErrorType build_national_number_for_parsing_return =
       BuildNationalNumberForParsing(number_to_parse, &national_number);
@@ -2827,14 +2838,10 @@ bool HasAtLeastThreeAlphaChars(const string& number) {
   return false;
 }
 
-// Mirror of MAX_INPUT_STRING_LENGTH in the Java port: reject out-of-range
-// input up front so the viable-phone-number regex is not run on huge strings.
-const size_t kMaxAlphaNumberInputLength = 250;
-
 }  // namespace
 
 bool PhoneNumberUtil::IsAlphaNumber(const string& number) const {
-  if (number.length() > kMaxAlphaNumberInputLength) {
+  if (number.length() > kMaxInputStringLength) {
     return false;
   }
   if (!IsViablePhoneNumber(number)) {

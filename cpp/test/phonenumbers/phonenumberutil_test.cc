@@ -4121,6 +4121,30 @@ TEST_F(PhoneNumberUtilTest, FailedParseOnInvalidNumbers) {
   EXPECT_EQ(PhoneNumber::default_instance(), test_number);
 }
 
+TEST_F(PhoneNumberUtilTest, ParseInputTooLong) {
+  PhoneNumber test_number;
+  // Input longer than 250 characters is rejected before any parsing work is
+  // done, mirroring MAX_INPUT_STRING_LENGTH in the Java and JavaScript ports.
+  // The padding below is all valid punctuation, so without the bound the whole
+  // string is normalized and matched against the parsing patterns.
+  string padded_number("+1 650 253 0000");
+  padded_number.append(250, ' ');
+  EXPECT_EQ(PhoneNumberUtil::TOO_LONG_NSN,
+            phone_util_.Parse(padded_number, RegionCode::US(), &test_number));
+  EXPECT_EQ(PhoneNumber::default_instance(), test_number);
+
+  // Input at the bound is still parsed.
+  PhoneNumber us_number;
+  us_number.set_country_code(1);
+  us_number.set_national_number(6502530000ULL);
+  string number_at_bound("+1 650 253 0000");
+  number_at_bound.append(250 - number_at_bound.length(), ' ');
+  EXPECT_EQ(PhoneNumberUtil::NO_PARSING_ERROR,
+            phone_util_.Parse(number_at_bound, RegionCode::US(),
+                              &test_number));
+  EXPECT_EQ(us_number, test_number);
+}
+
 TEST_F(PhoneNumberUtilTest, ParseRfc3966PhoneContextDomain) {
   PhoneNumber us_local_number;
   us_local_number.set_country_code(1);
