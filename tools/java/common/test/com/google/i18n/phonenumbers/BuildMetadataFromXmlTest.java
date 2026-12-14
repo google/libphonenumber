@@ -20,8 +20,11 @@ import com.google.i18n.phonenumbers.Phonemetadata.NumberFormat;
 import com.google.i18n.phonenumbers.Phonemetadata.PhoneMetadata;
 import com.google.i18n.phonenumbers.Phonemetadata.PhoneMetadataCollection;
 import com.google.i18n.phonenumbers.Phonemetadata.PhoneNumberDesc;
+import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.regex.PatternSyntaxException;
 import javax.xml.parsers.DocumentBuilder;
@@ -1099,6 +1102,52 @@ public class BuildMetadataFromXmlTest extends TestCase {
     } catch (RuntimeException expected) {
       assertEquals("The first number in a range should be two or more digits lower than the second."
           + " Culprit possibleLength string: [10-10]", expected.getMessage());
+    }
+  }
+
+  // Tests buildPhoneMetadataCollection().
+  public void testBuildPhoneMetadataCollectionIgnoresExternalEntities() throws Exception {
+    File referencedFile = File.createTempFile("libphonenumber-referenced", ".txt");
+    File metadataFile = File.createTempFile("libphonenumber-metadata", ".xml");
+    try {
+      Files.write(referencedFile.toPath(), "0123456789".getBytes(StandardCharsets.UTF_8));
+      Files.write(metadataFile.toPath(), ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+          + "<!DOCTYPE phoneNumberMetadata ["
+          + "  <!ELEMENT phoneNumberMetadata (territories)>"
+          + "  <!ELEMENT territories (territory+)>"
+          + "  <!ELEMENT territory (generalDesc, fixedLine)>"
+          + "  <!ELEMENT generalDesc (nationalNumberPattern)>"
+          + "  <!ELEMENT fixedLine (possibleLengths, exampleNumber, nationalNumberPattern)>"
+          + "  <!ELEMENT nationalNumberPattern (#PCDATA)>"
+          + "  <!ELEMENT exampleNumber (#PCDATA)>"
+          + "  <!ELEMENT possibleLengths EMPTY>"
+          + "  <!ATTLIST territory id CDATA #REQUIRED>"
+          + "  <!ATTLIST territory countryCode CDATA #REQUIRED>"
+          + "  <!ATTLIST territory internationalPrefix CDATA #IMPLIED>"
+          + "  <!ATTLIST possibleLengths national CDATA #REQUIRED>"
+          + "  <!ENTITY referenced SYSTEM \"" + referencedFile.toURI() + "\">"
+          + "]>"
+          + "<phoneNumberMetadata><territories>"
+          + "<territory id=\"AC\" countryCode=\"247\" internationalPrefix=\"00\">"
+          + "  <generalDesc><nationalNumberPattern>\\d{5}</nationalNumberPattern></generalDesc>"
+          + "  <fixedLine>"
+          + "    <possibleLengths national=\"5\"/>"
+          + "    <exampleNumber>62889&referenced;</exampleNumber>"
+          + "    <nationalNumberPattern>\\d{5}</nationalNumberPattern>"
+          + "  </fixedLine>"
+          + "</territory>"
+          + "</territories></phoneNumberMetadata>").getBytes(StandardCharsets.UTF_8));
+
+      PhoneMetadataCollection collection =
+          BuildMetadataFromXml.buildPhoneMetadataCollection(metadataFile.getPath(), false, false);
+
+      // The external entity should be skipped, not replaced with the contents of the file it
+      // points at.
+      assertEquals(1, collection.getMetadataList().size());
+      assertEquals("62889", collection.getMetadataList().get(0).getFixedLine().getExampleNumber());
+    } finally {
+      metadataFile.delete();
+      referencedFile.delete();
     }
   }
 
