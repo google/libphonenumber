@@ -33,6 +33,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Document;
@@ -46,6 +47,14 @@ import org.w3c.dom.NodeList;
  */
 public class BuildMetadataFromXml {
   private static final Logger logger = Logger.getLogger(BuildMetadataFromXml.class.getName());
+
+  // Parser features that stop the metadata XML from pulling in anything outside of itself.
+  private static final String EXTERNAL_GENERAL_ENTITIES =
+      "http://xml.org/sax/features/external-general-entities";
+  private static final String EXTERNAL_PARAMETER_ENTITIES =
+      "http://xml.org/sax/features/external-parameter-entities";
+  private static final String LOAD_EXTERNAL_DTD =
+      "http://apache.org/xml/features/nonvalidating/load-external-dtd";
 
   // String constants used to fetch the XML nodes and attributes.
   private static final String CARRIER_CODE_FORMATTING_RULE = "carrierCodeFormattingRule";
@@ -96,6 +105,13 @@ public class BuildMetadataFromXml {
   public static PhoneMetadataCollection buildPhoneMetadataCollection(String inputXmlFile,
       boolean liteBuild, boolean specialBuild) throws Exception {
     DocumentBuilderFactory builderFactory = DocumentBuilderFactory.newInstance();
+    // The metadata files carry an internal DTD subset, so DOCTYPE declarations stay allowed, but
+    // the parser must never resolve anything that lives outside the document being built.
+    builderFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+    builderFactory.setFeature(EXTERNAL_GENERAL_ENTITIES, false);
+    builderFactory.setFeature(EXTERNAL_PARAMETER_ENTITIES, false);
+    builderFactory.setFeature(LOAD_EXTERNAL_DTD, false);
+    builderFactory.setXIncludeAware(false);
     DocumentBuilder builder = builderFactory.newDocumentBuilder();
     File xmlFile = new File(inputXmlFile);
     Document document = builder.parse(xmlFile);
