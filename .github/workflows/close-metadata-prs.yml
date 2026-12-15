@@ -14,7 +14,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
             // Applied to every PR this workflow closes. An open PR that still
@@ -24,6 +24,7 @@ jobs:
               // Metadata sources.
               /^resources\/(PhoneNumberMetadata|ShortNumberMetadata|PhoneNumberAlternateFormats)\.xml$/,
               /^resources\/(carrier|geocoding|timezones|metadata)\//,
+              /^metadata\/metadata\.zip$/,
               // Files generated from the metadata sources.
               /^java\/libphonenumber\/src\/com\/google\/i18n\/phonenumbers\/data\//,
               /^java\/carrier\/src\/com\/google\/i18n\/phonenumbers\/carrier\/data\//,
@@ -41,7 +42,8 @@ jobs:
                     ...context.repo, username });
                   allowed = ['admin', 'write'].includes(data.permission);
                 } catch (e) {
-                  // Not a collaborator.
+                  // 404 means not a collaborator. Anything else is a real failure.
+                  if (e.status !== 404) throw e;
                 }
                 access.set(username, allowed);
               }
