@@ -1,3 +1,6 @@
 Code changes:
  - Bounded the input length in isAlphaNumber in the JavaScript version to
    250 characters, matching the Java and C++ versions.
+ - Improved the performance of PhoneNumberMatcher in the C++ version on long
+   inputs with many candidates, by no longer copying the remaining input for
+   every candidate.

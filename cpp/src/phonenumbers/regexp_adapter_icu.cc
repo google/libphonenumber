@@ -27,6 +27,7 @@
 #include <unicode/regex.h>
 #include <unicode/stringpiece.h>
 #include <unicode/unistr.h>
+#include <unicode/ustring.h>
 
 #include "phonenumbers/base/basictypes.h"
 #include "phonenumbers/base/logging.h"
@@ -57,6 +58,24 @@ UnicodeString Utf8StringToUnicodeString(const string& source) {
       icu::StringPiece(source.c_str(), static_cast<int>(source.size())));
 }
 
+// Returns the number of bytes in the UTF-8 representation of the 'length'
+// UTF-16 code units of 'source' starting at 'start', without allocating.
+// Unpaired surrogates are counted as U+FFFD, consistently with
+// UnicodeStringToUtf8String().
+size_t Utf8Length(const UnicodeString& source, int start, int length) {
+  if (length <= 0) {
+    return 0;
+  }
+  int32_t utf8_length = 0;
+  UErrorCode status = U_ZERO_ERROR;
+  // Preflight the conversion: with a zero-capacity destination, ICU only
+  // computes the required length and reports U_BUFFER_OVERFLOW_ERROR.
+  u_strToUTF8WithSub(NULL, 0, &utf8_length, source.getBuffer() + start, length,
+                     0xFFFD, NULL, &status);
+  DCHECK(U_SUCCESS(status) || status == U_BUFFER_OVERFLOW_ERROR);
+  return utf8_length;
+}
+
 }  // namespace
 
 // Implementation of the abstract classes RegExpInput and RegExp using ICU
@@ -67,7 +86,9 @@ class IcuRegExpInput : public RegExpInput {
  public:
   explicit IcuRegExpInput(const string& utf8_input)
       : utf8_input_(Utf8StringToUnicodeString(utf8_input)),
-        position_(0) {}
+        position_(0),
+        utf8_length_(Utf8Length(utf8_input_, 0, utf8_input_.length())),
+        utf8_position_(0) {}
 
 
   // This type is neither copyable nor movable.
@@ -78,6 +99,10 @@ class IcuRegExpInput : public RegExpInput {
 
   virtual string ToString() const {
     return UnicodeStringToUtf8String(utf8_input_.tempSubString(position_));
+  }
+
+  virtual size_t Length() const {
+    return utf8_length_ - utf8_position_;
   }
 
   UnicodeString* Data() {
@@ -91,14 +116,30 @@ class IcuRegExpInput : public RegExpInput {
     return position_;
   }
 
+  // Sets the current start position, expressed in UTF-16 code units. Only the
+  // UTF-16 segment between the old and the new position is examined to keep
+  // the UTF-8 offset up to date, so that Length() stays cheap. 'position' is
+  // expected to be on a code point boundary.
   void set_position(int position) {
     DCHECK(position >= 0 && position <= utf8_input_.length());
+    if (position >= position_) {
+      utf8_position_ +=
+          Utf8Length(utf8_input_, position_, position - position_);
+    } else {
+      utf8_position_ -= Utf8Length(utf8_input_, position, position_ - position);
+    }
     position_ = position;
   }
 
  private:
   UnicodeString utf8_input_;
+  // Current position in 'utf8_input_', in UTF-16 code units.
   int position_;
+  // Length in bytes of the UTF-8 representation of the whole 'utf8_input_'.
+  size_t utf8_length_;
+  // Length in bytes of the UTF-8 representation of the first 'position_' UTF-16
+  // code units of 'utf8_input_'.
+  size_t utf8_position_;
 
 };
 
@@ -160,8 +201,12 @@ class IcuRegExp : public RegExp {
             UnicodeStringToUtf8String(matcher->group(group_index, status));
       }
     }
-    input->set_position(matcher->end(status));
-    return !U_FAILURE(status);
+    const int end = matcher->end(status);
+    if (U_FAILURE(status)) {
+      return false;
+    }
+    input->set_position(end);
+    return true;
   }
 
   bool Match(const string& input_string,
