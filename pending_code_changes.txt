@@ -1,1 +1,4 @@
-
+Code changes:
+ - Fixed undefined behaviour in the C++ version where a non-ASCII byte could be
+   passed to isdigit() in PhoneNumberMatcher and to std::isspace() in the
+   geocoding data generator.
