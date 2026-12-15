@@ -1,0 +1,65 @@
+name: Close metadata PRs
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const REVIEW_LABEL = 'status:ops-review-required';
+            const BLOCKED = [
+              // Metadata sources.
+              /^resources\/(PhoneNumberMetadata|ShortNumberMetadata|PhoneNumberAlternateFormats)\.xml$/,
+              /^resources\/(carrier|geocoding|timezones|metadata)\//,
+              // Files generated from the metadata sources.
+              /^java\/libphonenumber\/src\/com\/google\/i18n\/phonenumbers\/data\//,
+              /^java\/carrier\/src\/com\/google\/i18n\/phonenumbers\/carrier\/data\//,
+              /^java\/geocoder\/src\/com\/google\/i18n\/phonenumbers\/(geocoding|timezones)\/data\//,
+              /^cpp\/src\/phonenumbers\/(metadata|lite_metadata|short_metadata|alternate_format)\.(cc|h)$/,
+              /^javascript\/i18n\/phonenumbers\/(metadata|metadatalite|shortnumbermetadata)\.js$/,
+            ];
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+
+            async function hasWriteAccess(username) {
+              try {
+                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                  ...context.repo, username });
+                return ['admin', 'write'].includes(data.permission);
+              } catch (e) {
+                return false;   // not a collaborator
+              }
+            }
+
+            if (await hasWriteAccess(author)) return;
+
+            // A maintainer reopened the PR: label it and leave it open.
+            if (context.payload.action === 'reopened' &&
+                await hasWriteAccess(context.payload.sender.login)) {
+              await github.rest.issues.addLabels({
+                ...context.repo, issue_number: pr.number, labels: [REVIEW_LABEL] });
+              return;
+            }
+            // Already under manual review: later pushes don't re-close it.
+            if (pr.labels.some(l => l.name === REVIEW_LABEL)) return;
+
+            const files = await github.paginate(github.rest.pulls.listFiles,
+              { ...context.repo, pull_number: pr.number, per_page: 100 });
+            const hits = files.map(f => f.filename).filter(n => BLOCKED.some(r => r.test(n)));
+            if (!hits.length) return;
+
+            await github.rest.issues.createComment({
+              ...context.repo, issue_number: pr.number,
+              body: `Thanks for the contribution! Metadata files are generated automatically, ` +
+                    `so we can't accept PRs that edit them directly (see CONTRIBUTING.md). ` +
+                    `Please file an issue at https://issuetracker.google.com/issues/new?component=192347 instead.\n\n` +
+                    `Files affected:\n${hits.map(h => `- \`${h}\``).join('\n')}`,
+            });
+            await github.rest.pulls.update({ ...context.repo, pull_number: pr.number, state: 'closed' });
