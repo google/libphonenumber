@@ -1,19 +1,25 @@
 name: Close metadata PRs
-on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
 
-permissions:
-  pull-requests: write
+on:
+  schedule:
+    # Daily at 02:30 UTC (08:00 IST).
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
 
 jobs:
-  check:
+  sweep:
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
     steps:
       - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
-            const REVIEW_LABEL = 'status:ops-review-required';
+            // Applied to every PR this workflow closes. An open PR that still
+            // carries it was reopened, and is left alone if a maintainer did so.
+            const LABEL = 'metadata-pr';
             const BLOCKED = [
               // Metadata sources.
               /^resources\/(PhoneNumberMetadata|ShortNumberMetadata|PhoneNumberAlternateFormats)\.xml$/,
@@ -25,41 +31,70 @@ jobs:
               /^cpp\/src\/phonenumbers\/(metadata|lite_metadata|short_metadata|alternate_format)\.(cc|h)$/,
               /^javascript\/i18n\/phonenumbers\/(metadata|metadatalite|shortnumbermetadata)\.js$/,
             ];
-            const pr = context.payload.pull_request;
-            const author = pr.user.login;
 
+            const access = new Map();
             async function hasWriteAccess(username) {
+              if (!access.has(username)) {
+                let allowed = false;
+                try {
+                  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                    ...context.repo, username });
+                  allowed = ['admin', 'write'].includes(data.permission);
+                } catch (e) {
+                  // Not a collaborator.
+                }
+                access.set(username, allowed);
+              }
+              return access.get(username);
+            }
+
+            async function close(pr) {
+              await github.rest.pulls.update({
+                ...context.repo, pull_number: pr.number, state: 'closed' });
+            }
+
+            const prs = await github.paginate(github.rest.pulls.list,
+              { ...context.repo, state: 'open', per_page: 100 });
+            let failures = 0;
+
+            for (const pr of prs) {
               try {
-                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
-                  ...context.repo, username });
-                return ['admin', 'write'].includes(data.permission);
+                if (await hasWriteAccess(pr.user.login)) continue;
+
+                if (pr.labels.some(l => l.name === LABEL)) {
+                  // Closed by an earlier sweep and open again.
+                  const events = await github.paginate(github.rest.issues.listEvents,
+                    { ...context.repo, issue_number: pr.number, per_page: 100 });
+                  const reopened = events.filter(e => e.event === 'reopened').pop();
+                  if (reopened && reopened.actor && await hasWriteAccess(reopened.actor.login)) {
+                    continue;
+                  }
+                  await close(pr);
+                  core.info(`#${pr.number}: closed again, not reopened by a maintainer`);
+                  continue;
+                }
+
+                const files = await github.paginate(github.rest.pulls.listFiles,
+                  { ...context.repo, pull_number: pr.number, per_page: 100 });
+                const hits = files.map(f => f.filename).filter(n => BLOCKED.some(r => r.test(n)));
+                if (!hits.length) continue;
+                const shown = hits.slice(0, 20).map(h => `- \`${h}\``).join('\n');
+                const more = hits.length > 20 ? `\n- ...and ${hits.length - 20} more` : '';
+
+                await github.rest.issues.addLabels({
+                  ...context.repo, issue_number: pr.number, labels: [LABEL] });
+                await github.rest.issues.createComment({
+                  ...context.repo, issue_number: pr.number,
+                  body: `Thanks for the contribution! Metadata files are generated automatically, ` +
+                        `so we can't accept PRs that edit them directly (see CONTRIBUTING.md). ` +
+                        `Please file an issue at https://issuetracker.google.com/issues/new?component=192347 instead.\n\n` +
+                        `Files affected:\n${shown}${more}`,
+                });
+                await close(pr);
+                core.info(`#${pr.number}: closed, ${hits.length} metadata file(s)`);
               } catch (e) {
-                return false;   // not a collaborator
+                failures++;
+                core.warning(`#${pr.number}: ${e.message}`);
               }
             }
-
-            if (await hasWriteAccess(author)) return;
-
-            // A maintainer reopened the PR: label it and leave it open.
-            if (context.payload.action === 'reopened' &&
-                await hasWriteAccess(context.payload.sender.login)) {
-              await github.rest.issues.addLabels({
-                ...context.repo, issue_number: pr.number, labels: [REVIEW_LABEL] });
-              return;
-            }
-            // Already under manual review: later pushes don't re-close it.
-            if (pr.labels.some(l => l.name === REVIEW_LABEL)) return;
-
-            const files = await github.paginate(github.rest.pulls.listFiles,
-              { ...context.repo, pull_number: pr.number, per_page: 100 });
-            const hits = files.map(f => f.filename).filter(n => BLOCKED.some(r => r.test(n)));
-            if (!hits.length) return;
-
-            await github.rest.issues.createComment({
-              ...context.repo, issue_number: pr.number,
-              body: `Thanks for the contribution! Metadata files are generated automatically, ` +
-                    `so we can't accept PRs that edit them directly (see CONTRIBUTING.md). ` +
-                    `Please file an issue at https://issuetracker.google.com/issues/new?component=192347 instead.\n\n` +
-                    `Files affected:\n${hits.map(h => `- \`${h}\``).join('\n')}`,
-            });
-            await github.rest.pulls.update({ ...context.repo, pull_number: pr.number, state: 'closed' });
+            if (failures) core.setFailed(`${failures} pull request(s) could not be processed`);
