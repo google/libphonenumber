@@ -1222,3 +1222,40 @@ function testAYTFNumberPatternsBecomingInvalidShouldNotResultInDigitLoss() {
   assertEquals('+869881234', f.inputDigit('4'));
   assertEquals('+8698812345', f.inputDigit('5'));
 }
+
+function testAYTFAndRememberPositionAfterLateIddExtraction() {
+  /** @type {i18n.phonenumbers.AsYouTypeFormatter} */
+  var f = new i18n.phonenumbers.AsYouTypeFormatter(RegionCode.CL);
+
+  // Matches CL's 11-digit domestic format before the 4-digit IDD "1230" is
+  // extracted.
+  assertEquals('1', f.inputDigit('1'));
+  assertEquals('12', f.inputDigit('2'));
+  assertEquals('123', f.inputDigit('3'));
+  assertEquals('1230', f.inputDigit('0'));
+  assertEquals('1230 4', f.inputDigit('4'));
+  assertEquals('1230 49', f.inputDigit('9'));
+  assertEquals('1230 492', f.inputDigit('2'));
+  assertEquals('1230 492 0', f.inputDigit('0'));
+  assertEquals('1230 492 01', f.inputDigit('1'));
+  assertEquals('1230 492 012', f.inputDigit('2'));
+  assertEquals('1230 492 0123', f.inputDigit('3'));
+  // Overflows the 11-digit domestic format.
+  assertEquals('123049201234', f.inputDigit('4'));
+  // Extracts IDD "1230" and DE country code "49", matching DE's single
+  // variable-length format immediately without populating formattingTemplate_.
+  assertEquals('1230 49 201 2345', f.inputDigitAndRememberPosition('5'));
+  assertEquals(16, f.getRememberedPosition());
+  // Subsequent digits must keep formatting enabled and preserve the adjusted
+  // remembered position.
+  assertEquals('1230 49 201 23456', f.inputDigitAndRememberPosition('6'));
+  assertEquals(17, f.getRememberedPosition());
+  assertEquals('1230 49 201 234567', f.inputDigit('7'));
+  assertEquals(17, f.getRememberedPosition());
+  assertEquals('1230 49 201 2345678', f.inputDigit('8'));
+  assertEquals('1230 49 201 23456789', f.inputDigit('9'));
+  // Exceeds DE's 11-digit maximum format length; reverts to unformatted input
+  // and raw index.
+  assertEquals('123049201234567890', f.inputDigit('0'));
+  assertEquals(14, f.getRememberedPosition());
+}

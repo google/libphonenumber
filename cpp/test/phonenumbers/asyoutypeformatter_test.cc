@@ -1267,5 +1267,43 @@ TEST_F(AsYouTypeFormatterTest,
   EXPECT_EQ("+8698812345", formatter_->InputDigit('5', &result_));
 }
 
+TEST_F(AsYouTypeFormatterTest, AYTFAndRememberPositionAfterLateIddExtraction) {
+  formatter_.reset(phone_util_.GetAsYouTypeFormatter(RegionCode::CL()));
+
+  // Matches CL's 11-digit domestic format before the 4-digit IDD "1230" is
+  // extracted.
+  EXPECT_EQ("1", formatter_->InputDigit('1', &result_));
+  EXPECT_EQ("12", formatter_->InputDigit('2', &result_));
+  EXPECT_EQ("123", formatter_->InputDigit('3', &result_));
+  EXPECT_EQ("1230", formatter_->InputDigit('0', &result_));
+  EXPECT_EQ("1230 4", formatter_->InputDigit('4', &result_));
+  EXPECT_EQ("1230 49", formatter_->InputDigit('9', &result_));
+  EXPECT_EQ("1230 492", formatter_->InputDigit('2', &result_));
+  EXPECT_EQ("1230 492 0", formatter_->InputDigit('0', &result_));
+  EXPECT_EQ("1230 492 01", formatter_->InputDigit('1', &result_));
+  EXPECT_EQ("1230 492 012", formatter_->InputDigit('2', &result_));
+  EXPECT_EQ("1230 492 0123", formatter_->InputDigit('3', &result_));
+  // Overflows the 11-digit domestic format.
+  EXPECT_EQ("123049201234", formatter_->InputDigit('4', &result_));
+  // Extracts IDD "1230" and DE country code "49", matching DE's single
+  // variable-length format immediately without populating formatting_template_.
+  EXPECT_EQ("1230 49 201 2345",
+            formatter_->InputDigitAndRememberPosition('5', &result_));
+  EXPECT_EQ(16, formatter_->GetRememberedPosition());
+  // Subsequent digits must keep formatting enabled and preserve the adjusted
+  // remembered position.
+  EXPECT_EQ("1230 49 201 23456",
+            formatter_->InputDigitAndRememberPosition('6', &result_));
+  EXPECT_EQ(17, formatter_->GetRememberedPosition());
+  EXPECT_EQ("1230 49 201 234567", formatter_->InputDigit('7', &result_));
+  EXPECT_EQ(17, formatter_->GetRememberedPosition());
+  EXPECT_EQ("1230 49 201 2345678", formatter_->InputDigit('8', &result_));
+  EXPECT_EQ("1230 49 201 23456789", formatter_->InputDigit('9', &result_));
+  // Exceeds DE's 11-digit maximum format length; reverts to unformatted input
+  // and raw index.
+  EXPECT_EQ("123049201234567890", formatter_->InputDigit('0', &result_));
+  EXPECT_EQ(14, formatter_->GetRememberedPosition());
+}
+
 }  // namespace phonenumbers
 }  // namespace i18n
