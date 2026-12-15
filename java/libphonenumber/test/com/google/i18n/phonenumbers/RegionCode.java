@@ -38,6 +38,7 @@ final class RegionCode {
   static final String BY = "BY";
   static final String CA = "CA";
   static final String CC = "CC";
+  static final String CL = "CL";
   static final String CN = "CN";
   static final String CO = "CO";
   static final String CX = "CX";

@@ -326,6 +326,26 @@
       </fixedLine>
     </territory>
 
+    <!-- Chile -->
+    <!-- Added to test as-you-type formatting when a 4-digit IDD is extracted after overflowing a
+         domestic format that shares its prefix. -->
+    <territory id="CL" countryCode="56" internationalPrefix="(?:0|123)0">
+      <availableFormats>
+        <numberFormat pattern="(\d{4})(\d{3})(\d{4})">
+          <leadingDigits>1</leadingDigits>
+          <format>$1 $2 $3</format>
+        </numberFormat>
+      </availableFormats>
+      <generalDesc>
+        <nationalNumberPattern>12300\d{6}</nationalNumberPattern>
+      </generalDesc>
+      <tollFree>
+        <nationalNumberPattern>12300\d{6}</nationalNumberPattern>
+        <possibleLengths national="11"/>
+        <exampleNumber>12300123456</exampleNumber>
+      </tollFree>
+    </territory>
+
     <!-- China -->
     <!-- Used to test as-you-type-formatter with complicated number format patterns. Also used to
          test that not all geographical mobile numbers have an area code. -->

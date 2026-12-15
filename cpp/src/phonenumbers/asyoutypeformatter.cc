@@ -739,9 +739,12 @@ void AsYouTypeFormatter::InputDigitHelper(char next_char, string* number) {
     formatting_template_.tempSubString(0, last_match_position_ + 1)
         .toUTF8String(*number);
   } else {
-    if (possible_formats_.size() == 1) {
+    if (possible_formats_.size() == 1 && formatting_template_.length() > 0) {
       // More digits are entered than we could handle, and there are no other
-      // valid patterns to try.
+      // valid patterns to try. When formatting_template_ is empty (e.g. after
+      // extracting a prefix and returning early on an exact match), leave
+      // able_to_format_ true so the caller can match or build a template for
+      // the remaining pattern.
       able_to_format_ = false;
     }  // else, we just reset the formatting pattern.
     current_formatting_pattern_.clear();

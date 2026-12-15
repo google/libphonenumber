@@ -656,9 +656,11 @@ public class AsYouTypeFormatter {
       lastMatchPosition = digitMatcher.start();
       return formattingTemplate.substring(0, lastMatchPosition + 1);
     } else {
-      if (possibleFormats.size() == 1) {
+      if (possibleFormats.size() == 1 && formattingTemplate.length() > 0) {
         // More digits are entered than we could handle, and there are no other valid patterns to
-        // try.
+        // try. When formattingTemplate is empty (e.g. after extracting a prefix and returning
+        // early on an exact match), leave ableToFormat true so the caller can match or build a
+        // template for the remaining pattern.
         ableToFormat = false;
       }  // else, we just reset the formatting pattern.
       currentFormattingPattern = "";

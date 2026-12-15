@@ -1083,9 +1083,12 @@ i18n.phonenumbers.AsYouTypeFormatter.prototype.inputDigitHelper_ =
     this.lastMatchPosition_ = digitPatternStart;
     return tempTemplate.substring(0, this.lastMatchPosition_ + 1);
   } else {
-    if (this.possibleFormats_.length == 1) {
+    if (this.possibleFormats_.length == 1 && formattingTemplate.length > 0) {
       // More digits are entered than we could handle, and there are no other
-      // valid patterns to try.
+      // valid patterns to try. When formattingTemplate is empty (e.g. after
+      // extracting a prefix and returning early on an exact match), leave
+      // ableToFormat_ true so the caller can match or build a template for the
+      // remaining pattern.
       this.ableToFormat_ = false;
     }  // else, we just reset the formatting pattern.
     this.currentFormattingPattern_ = '';

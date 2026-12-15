@@ -1,6 +1,10 @@
 Code changes:
  - Bounded the input length in isAlphaNumber in the JavaScript version to
    250 characters, matching the Java and C++ versions.
+ - Fixed AsYouTypeFormatter disabling formatting when its template is empty
+   (e.g. after late prefix extraction with an immediate match), which caused
+   getRememberedPosition to return the unformatted index and later digits to
+   drop formatting prematurely, across Java, C++, and JavaScript.
  - Improved the performance of PhoneNumberMatcher in the C++ version on long
    inputs with many candidates, by no longer copying the remaining input for
    every candidate.
