@@ -84,8 +84,7 @@ jobs:
                   ...context.repo, issue_number: pr.number,
                   body: `${CLOSED}\n` +
                         `Closing this pull request because the CLA is still not signed ` +
-                        `${GRACE_DAYS} days after the reminder. If you sign it later, please ` +
-                        `leave a comment here and we can reopen it.`,
+                        `${GRACE_DAYS} days after the reminder.`,
                 });
                 await github.rest.pulls.update({
                   ...context.repo, pull_number: pr.number, state: 'closed' });
