@@ -1,0 +1,98 @@
+name: Close PRs without a CLA
+
+on:
+  schedule:
+    # Daily at 02:45 UTC (08:15 IST).
+    - cron: '45 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const DAY_MS = 24 * 60 * 60 * 1000;
+            const MIN_AGE_DAYS = 60;    // Only PRs open for longer than this are considered.
+            const GRACE_DAYS = 30;      // Time between the reminder and closing.
+            const CLA_CHECK = 'cla/google';
+            // Hidden markers identify this workflow's own comments.
+            const REMINDER = '<!-- cla-sweep: reminder -->';
+            const CLOSED = '<!-- cla-sweep: closed -->';
+            const now = Date.now();
+
+            // Returns 'signed', 'unsigned' or 'unknown' for the PR's head commit.
+            async function claState(pr) {
+              const { data } = await github.rest.checks.listForRef({
+                ...context.repo, ref: pr.head.sha, check_name: CLA_CHECK, filter: 'latest' });
+              const run = data.check_runs[0];
+              if (!run || run.status !== 'completed') return 'unknown';
+              if (run.conclusion === 'success') return 'signed';
+              if (['failure', 'action_required'].includes(run.conclusion)) return 'unsigned';
+              return 'unknown';
+            }
+
+            const prs = await github.paginate(github.rest.pulls.list,
+              { ...context.repo, state: 'open', per_page: 100 });
+            let failures = 0;
+
+            for (const pr of prs) {
+              try {
+                if (now - new Date(pr.created_at) < MIN_AGE_DAYS * DAY_MS) continue;
+
+                const state = await claState(pr);
+                if (state === 'unknown') {
+                  // No result to act on. A rescan at go/prinfo produces one.
+                  core.notice(`#${pr.number}: no completed ${CLA_CHECK} check, skipped`);
+                  continue;
+                }
+                if (state === 'signed') continue;
+
+                const comments = await github.paginate(github.rest.issues.listComments,
+                  { ...context.repo, issue_number: pr.number, per_page: 100 });
+                const last = comments
+                  .filter(c => c.user && c.user.login === 'github-actions[bot]' &&
+                               (c.body.includes(REMINDER) || c.body.includes(CLOSED)))
+                  .pop();
+
+                // No reminder yet, or the PR was reopened after this workflow closed it.
+                if (!last || last.body.includes(CLOSED)) {
+                  await github.rest.issues.createComment({
+                    ...context.repo, issue_number: pr.number,
+                    body: `${REMINDER}\n` +
+                          `Thanks for the contribution! Before we can look at this pull request, ` +
+                          `we need a signed Contributor License Agreement (CLA), and the ` +
+                          `\`${CLA_CHECK}\` check is currently failing.\n\n` +
+                          `Please sign the CLA at https://cla.developers.google.com/ and then follow ` +
+                          `the instructions in the check's details to update it.\n\n` +
+                          `If the CLA is still missing in ${GRACE_DAYS} days, this pull request ` +
+                          `will be closed automatically.`,
+                  });
+                  core.info(`#${pr.number}: reminder posted`);
+                  continue;
+                }
+
+                if (now - new Date(last.created_at) < GRACE_DAYS * DAY_MS) continue;
+
+                await github.rest.issues.createComment({
+                  ...context.repo, issue_number: pr.number,
+                  body: `${CLOSED}\n` +
+                        `Closing this pull request because the CLA is still not signed ` +
+                        `${GRACE_DAYS} days after the reminder. If you sign it later, please ` +
+                        `leave a comment here and we can reopen it.`,
+                });
+                await github.rest.pulls.update({
+                  ...context.repo, pull_number: pr.number, state: 'closed' });
+                core.info(`#${pr.number}: closed, CLA not signed`);
+              } catch (e) {
+                failures++;
+                core.warning(`#${pr.number}: ${e.message}`);
+              }
+            }
+            if (failures) core.setFailed(`${failures} pull request(s) could not be processed`);
