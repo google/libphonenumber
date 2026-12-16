@@ -1,0 +1,102 @@
+name: Close metadata PRs
+
+on:
+  schedule:
+    # Daily at 02:30 UTC (08:00 IST).
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            // Applied to every PR this workflow closes. An open PR that still
+            // carries it was reopened, and is left alone if a maintainer did so.
+            const LABEL = 'metadata-pr';
+            const BLOCKED = [
+              // Metadata sources.
+              /^resources\/(PhoneNumberMetadata|ShortNumberMetadata|PhoneNumberAlternateFormats)\.xml$/,
+              /^resources\/(carrier|geocoding|timezones|metadata)\//,
+              /^metadata\/metadata\.zip$/,
+              // Files generated from the metadata sources.
+              /^java\/libphonenumber\/src\/com\/google\/i18n\/phonenumbers\/data\//,
+              /^java\/carrier\/src\/com\/google\/i18n\/phonenumbers\/carrier\/data\//,
+              /^java\/geocoder\/src\/com\/google\/i18n\/phonenumbers\/(geocoding|timezones)\/data\//,
+              /^cpp\/src\/phonenumbers\/(metadata|lite_metadata|short_metadata|alternate_format)\.(cc|h)$/,
+              /^javascript\/i18n\/phonenumbers\/(metadata|metadatalite|shortnumbermetadata)\.js$/,
+            ];
+
+            const access = new Map();
+            async function hasWriteAccess(username) {
+              if (!access.has(username)) {
+                let allowed = false;
+                try {
+                  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                    ...context.repo, username });
+                  allowed = ['admin', 'write'].includes(data.permission);
+                } catch (e) {
+                  // 404 means not a collaborator. Anything else is a real failure.
+                  if (e.status !== 404) throw e;
+                }
+                access.set(username, allowed);
+              }
+              return access.get(username);
+            }
+
+            async function close(pr) {
+              await github.rest.pulls.update({
+                ...context.repo, pull_number: pr.number, state: 'closed' });
+            }
+
+            const prs = await github.paginate(github.rest.pulls.list,
+              { ...context.repo, state: 'open', per_page: 100 });
+            let failures = 0;
+
+            for (const pr of prs) {
+              try {
+                if (await hasWriteAccess(pr.user.login)) continue;
+
+                if (pr.labels.some(l => l.name === LABEL)) {
+                  // Closed by an earlier sweep and open again.
+                  const events = await github.paginate(github.rest.issues.listEvents,
+                    { ...context.repo, issue_number: pr.number, per_page: 100 });
+                  const reopened = events.filter(e => e.event === 'reopened').pop();
+                  if (reopened && reopened.actor && await hasWriteAccess(reopened.actor.login)) {
+                    continue;
+                  }
+                  await close(pr);
+                  core.info(`#${pr.number}: closed again, not reopened by a maintainer`);
+                  continue;
+                }
+
+                const files = await github.paginate(github.rest.pulls.listFiles,
+                  { ...context.repo, pull_number: pr.number, per_page: 100 });
+                const hits = files.map(f => f.filename).filter(n => BLOCKED.some(r => r.test(n)));
+                if (!hits.length) continue;
+                const shown = hits.slice(0, 20).map(h => `- \`${h}\``).join('\n');
+                const more = hits.length > 20 ? `\n- ...and ${hits.length - 20} more` : '';
+
+                await github.rest.issues.addLabels({
+                  ...context.repo, issue_number: pr.number, labels: [LABEL] });
+                await github.rest.issues.createComment({
+                  ...context.repo, issue_number: pr.number,
+                  body: `Thanks for the contribution! Metadata files are generated automatically, ` +
+                        `so we can't accept PRs that edit them directly (see CONTRIBUTING.md). ` +
+                        `Please file an issue at https://issuetracker.google.com/issues/new?component=192347 instead.\n\n` +
+                        `Files affected:\n${shown}${more}`,
+                });
+                await close(pr);
+                core.info(`#${pr.number}: closed, ${hits.length} metadata file(s)`);
+              } catch (e) {
+                failures++;
+                core.warning(`#${pr.number}: ${e.message}`);
+              }
+            }
+            if (failures) core.setFailed(`${failures} pull request(s) could not be processed`);
