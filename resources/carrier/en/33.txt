@@ -44,11 +44,11 @@
 336047|SFR
 336048|SFR
 336049|SFR
-336050|Euroinformation Telecom
-336051|Euroinformation Telecom
-336052|Euroinformation Telecom
-336053|Euroinformation Telecom
-336054|Euroinformation Telecom
+336050|SFR
+336051|SFR
+336052|SFR
+336053|SFR
+336054|SFR
 336055|Lycamobile
 336056|Lycamobile
 336057|Lycamobile
@@ -59,20 +59,49 @@
 336062|e*Message
 336063|e*Message
 336064|Afone
-336065|Euroinformation Telecom
-336066|Euroinformation Telecom
-336067|Euroinformation Telecom
-336068|Euroinformation Telecom
-336069|Euroinformation Telecom
+336065|SFR
+336066|SFR
+336067|SFR
+336068|SFR
+336069|SFR
 33607|Orange France
 33608|Orange France
 33609|SFR
 3361|SFR
 3362|SFR
-3363|Orange France
+33630|Orange France
+33631|Orange France
+33632|Orange France
+33633|Orange France
 33634|SFR
 33635|SFR
-33636|Euroinformation Telecom
+3363600|Bouygues
+3363603|SFR
+3363604|Bouygues
+336361|Bouygues
+3363623|Bouygues
+3363624|SFR
+3363625|Bouygues
+3363626|Bouygues
+3363627|Bouygues
+3363628|SFR
+3363629|Bouygues
+3363630|SFR
+3363632|SFR
+3363633|SFR
+3363634|SFR
+3363635|SFR
+3363636|SFR
+3363638|Bouygues
+3363639|Bouygues
+336364|Bouygues
+336365|Orange France
+336366|Orange France
+336367|Orange France
+336368|Orange France
+336369|Orange France
+33637|Orange France
+33638|Orange France
 3363800|Globalstar Europe
 3363801|Prixtel
 3363802|Prixtel
@@ -100,8 +129,8 @@
 336413|La poste telecom
 336414|La poste telecom
 336415|La poste telecom
-3364160|Euroinformation Telecom
-3364161|Euroinformation Telecom
+3364160|Orange France
+3364161|Orange France
 3364162|Mobiquithings
 3364163|SCT
 3364164|Legos
@@ -173,21 +202,15 @@
 33695|Free Mobile
 33698|Bouygues
 33699|Bouygues
-337500|Euroinformation Telecom
-337501|SFR
-337502|SFR
-337503|SFR
-337504|SFR
-3375050|Euroinformation Telecom
-3375051|Euroinformation Telecom
-3375052|Euroinformation Telecom
-3375053|Euroinformation Telecom
-3375057|Euroinformation Telecom
-3375058|Euroinformation Telecom
-3375059|Sewan communications
+33750|SFR
+337505|Bouygues
+3375054|Orange France
+3375055|Orange France
+3375056|Orange France
+3375059|Orange France
 337506|Orange France
-3375060|Euroinformation Telecom
-3375070|Euroinformation Telecom
+3375060|SFR
+3375070|Bouygues
 3375071|Netcom Group
 3375072|Netcom Group
 3375073|Alphalink
@@ -197,8 +220,6 @@
 3375077|Globalstar Europe
 3375078|Bouygues
 3375079|Bouygues
-337508|SFR
-337509|SFR
 33751|Lycamobile
 337516|SFR
 337517|Completel
@@ -225,11 +246,16 @@
 337540|Lebara France Limited
 337541|Lebara France Limited
 337542|Lebara France Limited
-337543|Prixtel
 3375430|TDF
 3375431|Legos
-3375432|Euroinformation Telecom
+3375432|Bouygues
 3375433|SFR
+3375434|SFR
+3375435|Prixtel
+3375436|Prixtel
+3375437|Prixtel
+3375438|Prixtel
+3375439|Prixtel
 337544|Lebara France Limited
 337545|Lebara France Limited
 337546|Free Mobile
@@ -242,7 +268,7 @@
 3375552|Legos
 3375553|Legos
 3375554|Legos
-3375555|Euroinformation Telecom
+3375555|Bouygues
 3375556|Intercall
 3375557|Intercall
 3375558|Sewan communications
@@ -253,18 +279,13 @@
 3375563|Prixtel
 3375564|Prixtel
 3375565|Sewan communications
-3375566|Euroinformation Telecom
-3375567|Euroinformation Telecom
-3375568|Euroinformation Telecom
+3375566|Bouygues
+3375567|Bouygues
+3375568|Bouygues
 3375569|Axialys
-337560|Euroinformation Telecom
-337561|Euroinformation Telecom
-337562|Euroinformation Telecom
-3375630|Euroinformation Telecom
-3375631|Euroinformation Telecom
-3375632|Euroinformation Telecom
-3375633|Euroinformation Telecom
-3375634|Euroinformation Telecom
+337560|Sewan communications
+337561|Bouygues
+337562|Bouygues
 3375636|Orange France
 3375637|Orange France
 3375638|Orange France
@@ -298,25 +319,25 @@
 337573|Free Mobile
 337574|Coriolis Telecom
 337575|Coriolis Telecom
-3375757|Euroinformation Telecom
-3375758|Euroinformation Telecom
+3375757|Bouygues
+3375758|Bouygues
 3375759|Twilio Ireland Limited
 3375760|Twilio Ireland Limited
 3375761|SFR
-3375763|Euroinformation Telecom
+3375763|Bouygues
 3375764|Bouygues
 3375765|Bouygues
-3375767|Euroinformation Telecom
+3375767|Bouygues
 3375770|SFR
 3375771|SFR
 3375772|SFR
 3375773|SFR
 3375774|SFR
-3375777|Euroinformation Telecom
+3375777|Bouygues
 3375778|SFR
 3375779|Halys
 3375786|Orange France
-3375787|Euroinformation Telecom
+3375787|Bouygues
 3375788|BJT
 3375789|BJT
 337579|Legos
@@ -347,19 +368,14 @@
 33767|Free Mobile
 33768|Free Mobile
 33769|Free Mobile
-337700|Orange France
-337701|Orange France
-337702|Orange France
+33770|Orange France
 337703|SFR
 337704|SFR
-337705|Euroinformation Telecom
-337706|Euroinformation Telecom
-337707|Euroinformation Telecom
-337708|Euroinformation Telecom
-337709|Euroinformation Telecom
-337710|Euroinformation Telecom
-337711|Euroinformation Telecom
-337712|Euroinformation Telecom
+337708|Bouygues
+337709|Bouygues
+337710|Bouygues
+337711|Bouygues
+337712|Bouygues
 337713|SFR
 337714|SFR
 3377150|SFR
@@ -367,19 +383,18 @@
 3377152|SFR
 3377153|SFR
 3377154|SFR
-3377155|Euroinformation Telecom
-3377156|Euroinformation Telecom
-3377157|Euroinformation Telecom
-3377158|Euroinformation Telecom
-3377159|Euroinformation Telecom
-337716|Euroinformation Telecom
-337717|Euroinformation Telecom
-337718|Euroinformation Telecom
-3377190|Euroinformation Telecom
-3377191|Euroinformation Telecom
-3377192|Euroinformation Telecom
-3377193|Euroinformation Telecom
-3377194|Euroinformation Telecom
+3377155|Bouygues
+3377156|Bouygues
+3377157|Bouygues
+3377158|Bouygues
+3377159|Bouygues
+337716|Bouygues
+337717|Bouygues
+337718|Bouygues
+3377190|Bouygues
+3377191|Bouygues
+3377193|Bouygues
+3377194|Bouygues
 3377199|Bouygues
 33772|Orange France
 33773|Syma mobile
@@ -409,4 +424,4 @@
 337846|La poste telecom
 337847|La poste telecom
 337848|La poste telecom
-337849|Euroinformation Telecom
+337849|Bouygues

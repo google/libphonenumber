@@ -2889,6 +2889,7 @@
 6173924|Australia/Brisbane
 61739475|Australia/Brisbane
 6173999|Australia/Brisbane
+617459978|Australia/Brisbane
 618510|Australia/Adelaide&Australia/Perth
 61851001|Indian/Christmas
 61851002|Indian/Cocos

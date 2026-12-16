@@ -182,6 +182,10 @@
 601140|Celcom
 601141|Celcom
 601142|U Mobile
+601143|Tune Talk
+601144|Tune Talk
+601145|Tune Talk
+601149|Tune Talk
 601150|DiGi
 601151|DiGi
 601152|Altel
