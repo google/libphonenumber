@@ -358,6 +358,12 @@ function testIsNumberGeographical() {
   assertTrue(phoneUtil.isNumberGeographical(MX_MOBILE1));
   // Mexico, another mobile phone number.
   assertTrue(phoneUtil.isNumberGeographical(MX_MOBILE2));
+  // China, mobile phone number.
+  /** @type {!i18n.phonenumbers.PhoneNumber} */
+  var cnMobile = new i18n.phonenumbers.PhoneNumber();
+  cnMobile.setCountryCode(86);
+  cnMobile.setNationalNumber(18912341234);
+  assertTrue(phoneUtil.isNumberGeographical(cnMobile));
 }
 
 function testGetLengthOfGeographicalAreaCode() {
@@ -376,12 +382,19 @@ function testGetLengthOfGeographicalAreaCode() {
   // Google Buenos Aires, which has area code '11'.
   assertEquals(2, phoneUtil.getLengthOfGeographicalAreaCode(AR_NUMBER));
 
+  // A mobile number in Argentina also has an area code.
+  assertEquals(3, phoneUtil.getLengthOfGeographicalAreaCode(AR_MOBILE));
+
   // Google Sydney, which has area code '2'.
   assertEquals(1, phoneUtil.getLengthOfGeographicalAreaCode(AU_NUMBER));
 
   // Italian numbers - there is no national prefix, but it still has an area
   // code.
   assertEquals(2, phoneUtil.getLengthOfGeographicalAreaCode(IT_NUMBER));
+
+  // Mexico numbers - there is no national prefix, but it still has an area
+  // code.
+  assertEquals(2, phoneUtil.getLengthOfGeographicalAreaCode(MX_NUMBER1));
 
   // Google Singapore. Singapore has no area code and no national prefix.
   assertEquals(0, phoneUtil.getLengthOfGeographicalAreaCode(SG_NUMBER));
@@ -393,6 +406,14 @@ function testGetLengthOfGeographicalAreaCode() {
   // An international toll free number, which has no area code.
   assertEquals(
       0, phoneUtil.getLengthOfGeographicalAreaCode(INTERNATIONAL_TOLL_FREE));
+
+  // A mobile number from China is geographical, but does not have an area
+  // code.
+  /** @type {!i18n.phonenumbers.PhoneNumber} */
+  var cnMobile = new i18n.phonenumbers.PhoneNumber();
+  cnMobile.setCountryCode(86);
+  cnMobile.setNationalNumber(18912341234);
+  assertEquals(0, phoneUtil.getLengthOfGeographicalAreaCode(cnMobile));
 }
 
 function testGetLengthOfNationalDestinationCode() {
