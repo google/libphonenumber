@@ -368,6 +368,16 @@ public class PhoneNumberUtilTest extends TestMetadataTestCase {
     assertEquals(3, phoneUtil.getLengthOfNationalDestinationCode(cnMobile));
   }
 
+  public void testGetLengthOfNationalDestinationCodeIgnoresExtension() {
+    // The test metadata formats this number as +376 12345, with no separate destination code.
+    PhoneNumber number = new PhoneNumber().setCountryCode(376).setNationalNumber(12345L);
+    assertEquals(0, phoneUtil.getLengthOfNationalDestinationCode(number));
+
+    number.setExtension("321");
+    assertEquals(0, phoneUtil.getLengthOfNationalDestinationCode(number));
+    assertEquals("321", number.getExtension());
+  }
+
   public void testGetCountryMobileToken() {
     assertEquals("9", PhoneNumberUtil.getCountryMobileToken(phoneUtil.getCountryCodeForRegion(
         RegionCode.AR)));
