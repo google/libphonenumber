@@ -3471,8 +3471,16 @@ public class PhoneNumberUtil {
       // handle the case when "tel:" is missing, as we have seen in some of the phone number inputs.
       // In that case, we append everything from the beginning.
       int indexOfRfc3966Prefix = numberToParse.indexOf(RFC3966_PREFIX);
-      int indexOfNationalNumber =
-          (indexOfRfc3966Prefix >= 0) ? indexOfRfc3966Prefix + RFC3966_PREFIX.length() : 0;
+      int indexOfNationalNumber = 0;
+      if (indexOfRfc3966Prefix >= 0) {
+        int startOfNationalNumber = indexOfRfc3966Prefix + RFC3966_PREFIX.length();
+        // Only a "tel:" that precedes the phone-context is the RFC3966 scheme prefix. A later
+        // occurrence, for example inside an isdn-subaddress, is part of the parameters and is
+        // treated the same way as a missing prefix.
+        if (startOfNationalNumber <= indexOfPhoneContext) {
+          indexOfNationalNumber = startOfNationalNumber;
+        }
+      }
       nationalNumber.append(numberToParse.substring(indexOfNationalNumber, indexOfPhoneContext));
     } else {
       // Extract a possible number from the string passed in (this strips leading characters that
