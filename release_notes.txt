@@ -1,3 +1,23 @@
+Dec 16, 2026: v9.0.46
+Code changes:
+ - Bounded the input length in isAlphaNumber in the JavaScript version to
+   250 characters, matching the Java and C++ versions.
+ - Fixed AsYouTypeFormatter disabling formatting when its template is empty
+   (e.g. after late prefix extraction with an immediate match), which caused
+   getRememberedPosition to return the unformatted index and later digits to
+   drop formatting prematurely, across Java, C++, and JavaScript.
+ - Improved the performance of PhoneNumberMatcher in the C++ version on long
+   inputs with many candidates, by no longer copying the remaining input for
+   every candidate.
+Metadata changes:
+ - Updated alternate formatting data for country calling code(s): 44
+ - Updated phone metadata for region code(s):
+   AT, BL, BR, DE, GP, IM, IR, MC, MF, NO, PK, TR, TW
+ - Updated geocoding data for country calling code(s): 61 (en)
+ - Updated carrier data for country calling code(s):
+   33 (en), 44 (en), 60 (en), 972 (en)
+ - Updated / refreshed time zone meta data.
+
 Dec 02, 2026: v9.0.45
 Code changes:
  - Fixed FormatByPattern in the C++ version to format the extension for the requested number format, so RFC3966 output uses ";ext=" as in the Java version.

@@ -1,26 +1,12 @@
 Prefix       ; Length ; Type       ; Tariff        ; Operator           ; Format            ; Regions    ; Provenance ; Comment
-5900[079]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "MF"
-5900[1-68]   ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-5901[0-2]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-590[14]3     ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "MF"
-5901[4-9]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"       ; GOVERNMENT
-5902[0-6]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-5902[79]     ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,MF"
-59028        ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP"
-59030        ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "MF"
-5903[1289]   ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
+590[024589]  ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF"
+5901[0-3]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF"
+5901[4-9]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF" ; GOVERNMENT
+5903[0-289]  ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF"
 5903[3-7]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF" ; GOVERNMENT
-5904[0-24-9] ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-5905[068]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "MF"
-5905[12]     ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,MF"
-5905[3-579]  ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-5906[0189]   ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-5906[2-6]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"       ; GOVERNMENT
-5907[08]     ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-5907[79]     ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "MF"
-5908[0-689]  ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
-59087        ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,MF"
-5909         ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "GP"
+5906[0189]   ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF"
+5906[2-6]    ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF" ; GOVERNMENT
+5907[07-9]   ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF"
 5987         ; 9      ; FIXED_LINE ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF" ; GOVERNMENT
 6900[05]     ; 9      ; MOBILE     ; STANDARD_RATE ; "sfr_rife"         ; "fmt1_3/2/2/2"    ; "BL,GP,MF"
 6900[1-4]    ; 9      ; MOBILE     ; STANDARD_RATE ;                    ; "fmt1_3/2/2/2"    ; "BL,GP,MF"

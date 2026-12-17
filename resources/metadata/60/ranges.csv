@@ -53,7 +53,8 @@ Prefix         ; Length ; Type       ; Tariff        ; Area Code Length ; Operat
 113[89]        ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "u_mobile"      ; "mobile_2/4/4"    ; "MY"    ; IR21
 114[01]        ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "celcom"        ; "mobile_2/4/4"    ; "MY"    ; IR21
 1142           ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "u_mobile"      ; "mobile_2/4/4"    ; "MY"    ; IR21
-114[3-9]       ; 10     ; MOBILE     ; STANDARD_RATE ;                  ;                 ; "mobile_2/4/4"    ; "MY"
+114[3-59]      ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "tune_talk"     ; "mobile_2/4/4"    ; "MY"    ; IR21
+114[6-8]       ; 10     ; MOBILE     ; STANDARD_RATE ;                  ;                 ; "mobile_2/4/4"    ; "MY"
 115[01]        ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "digi"          ; "mobile_2/4/4"    ; "MY"    ; IR21
 1152           ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "altel"         ; "mobile_2/4/4"    ; "MY"    ; IR21
 1153           ; 10     ; MOBILE     ; STANDARD_RATE ;                  ; "tune_talk"     ; "mobile_2/4/4"    ; "MY"
