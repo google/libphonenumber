@@ -19,7 +19,9 @@
 package com.google.i18n.phonenumbers;
 
 import java.io.ByteArrayInputStream;
+import java.io.FilterOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -36,11 +38,63 @@ public class CombineGeoDataServlet extends HttpServlet {
     resp.getOutputStream().print("<html><head>");
     resp.getOutputStream().print(
         "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\"></head>");
-    resp.getOutputStream().print("<body>");
-    CombineGeoData combineGeoData = new CombineGeoData(
-        new ByteArrayInputStream(input.getBytes()), resp.getOutputStream(), "<br>");
-    combineGeoData.run();
-    resp.getOutputStream().print("</body></html>");
+    resp.getOutputStream().print("<body><pre>");
+    writeCombinedGeoData(input == null ? "" : input, resp.getOutputStream());
+    resp.getOutputStream().print("</pre></body></html>");
     resp.getOutputStream().flush();
+  }
+
+  /**
+   * Combines the geocoding data read from {@code geoData} and writes the result to {@code out},
+   * escaped so that it is safe to include in an HTML document. The descriptions are copied from
+   * the input without being interpreted, so they are escaped on the way out rather than when the
+   * input is parsed.
+   */
+  // @VisibleForTesting
+  static void writeCombinedGeoData(String geoData, OutputStream out) throws IOException {
+    new CombineGeoData(
+        new ByteArrayInputStream(geoData.getBytes("UTF-8")),
+        new HtmlEscapingOutputStream(out),
+        "\n").run();
+  }
+
+  /**
+   * An output stream which replaces the bytes that are special in HTML with the corresponding
+   * character references. These bytes cannot occur inside a multi-byte UTF-8 sequence, so
+   * escaping byte by byte gives the same result as escaping the decoded text.
+   */
+  private static final class HtmlEscapingOutputStream extends FilterOutputStream {
+    HtmlEscapingOutputStream(OutputStream out) {
+      super(out);
+    }
+
+    @Override
+    public void write(int b) throws IOException {
+      switch (b) {
+        case '&':
+          writeCharacterReference("&amp;");
+          break;
+        case '<':
+          writeCharacterReference("&lt;");
+          break;
+        case '>':
+          writeCharacterReference("&gt;");
+          break;
+        case '"':
+          writeCharacterReference("&quot;");
+          break;
+        case '\'':
+          writeCharacterReference("&#39;");
+          break;
+        default:
+          out.write(b);
+      }
+    }
+
+    private void writeCharacterReference(String reference) throws IOException {
+      for (int i = 0; i < reference.length(); i++) {
+        out.write(reference.charAt(i));
+      }
+    }
   }
 }
