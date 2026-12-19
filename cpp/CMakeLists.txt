@@ -434,7 +434,9 @@ if (USE_BOOST)
 endif ()
 
 if (USE_RE2)
-  list (APPEND LIBRARY_DEPS ${RE2_LIB})
+  # Current RE2 uses abseil logging, which the other abseil dependencies don't
+  # cover.
+  list (APPEND LIBRARY_DEPS ${RE2_LIB} absl::absl_check absl::absl_log)
 endif ()
 
 if (USE_POSIX_THREAD OR ((APPLE OR UNIX) AND (NOT (USE_BOOST OR USE_STDMUTEX))))
