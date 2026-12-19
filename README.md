@@ -188,7 +188,7 @@ PhoneNumberUtil phoneUtil = PhoneNumberUtil.getInstance();
 AsYouTypeFormatter formatter = phoneUtil.getAsYouTypeFormatter("US");
 System.out.println(formatter.inputDigit('6'));  // Outputs "6"
 ...  // Input more digits
-System.out.println(formatter.inputDigit('3'));  // Now outputs "650 253"
+System.out.println(formatter.inputDigit('3'));  // Now outputs "650-253"
 ```
 
 ## Geocoding Phone Numbers
