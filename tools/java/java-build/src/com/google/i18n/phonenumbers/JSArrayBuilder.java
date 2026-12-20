@@ -110,10 +110,10 @@ public class JSArrayBuilder implements CharSequence {
     return data.toString();
   }
 
-  // Double quotes a string and replaces "\" with "\\".
+  // Double quotes a string, backslash-escaping any quote or backslash it contains.
   private static void escape(String str, StringBuilder out) {
     out.append('"');
-    out.append(str.replaceAll("\\\\", "\\\\\\\\"));
+    out.append(str.replaceAll("([\"\\\\])", "\\\\$1"));
     out.append('"');
   }
 
