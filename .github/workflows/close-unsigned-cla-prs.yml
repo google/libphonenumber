@@ -19,7 +19,7 @@ jobs:
         with:
           script: |
             const DAY_MS = 24 * 60 * 60 * 1000;
-            const MIN_AGE_DAYS = 60;    // Only PRs open for longer than this are considered.
+            const MIN_AGE_DAYS = 10;    // Only PRs open for longer than this are considered.
             const GRACE_DAYS = 30;      // Time between the reminder and closing.
             const CLA_CHECK = 'cla/google';
             // Hidden markers identify this workflow's own comments.
