@@ -1,1 +1,6 @@
-
+Code changes:
+ - Ported the getLengthOfGeographicalAreaCode() rules for countries without a
+   national prefix that still have area codes (Mexico), and for geographical
+   mobile numbers without mobile area codes (China), to JavaScript, and aligned
+   the JavaScript list of countries with geographical mobile numbers with Java
+   and C++ (added Indonesia and China).
