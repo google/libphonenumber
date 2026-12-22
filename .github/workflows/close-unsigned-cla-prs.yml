@@ -34,7 +34,9 @@ jobs:
               const run = data.check_runs[0];
               if (!run || run.status !== 'completed') return 'unknown';
               if (run.conclusion === 'success') return 'signed';
-              if (['failure', 'action_required'].includes(run.conclusion)) return 'unsigned';
+              // The check also fails for other reasons, such as an internal error
+              // or a PR over its commit limit, so go by what it reports.
+              if ((run.output?.title || '').includes('Missing CLA')) return 'unsigned';
               return 'unknown';
             }
 
@@ -48,8 +50,8 @@ jobs:
 
                 const state = await claState(pr);
                 if (state === 'unknown') {
-                  // No result to act on. A rescan at go/prinfo produces one.
-                  core.notice(`#${pr.number}: no completed ${CLA_CHECK} check, skipped`);
+                  // No clear result to act on. A rescan at go/prinfo produces one.
+                  core.notice(`#${pr.number}: no clear ${CLA_CHECK} result, skipped`);
                   continue;
                 }
                 if (state === 'signed') continue;
