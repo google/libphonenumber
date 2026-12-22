@@ -2240,12 +2240,9 @@
           1\d{3,12}|
           2\d{6,12}|
           43(?:
-            (?:
-              0\d|
-              5[02-9]
-            )\d{3,9}|
             2\d{4,5}|
             [3467]\d{4}|
+            5[02-9]\d{3,9}|
             8\d{4,6}|
             9\d{4,7}
           )|
@@ -4141,10 +4138,9 @@
           (?:
             59(?:
               0(?:
-                2[7-9]|
-                3[3-7]|
-                5[12]|
-                87
+                [0-589]\d|
+                6[0-689]|
+                7[07-9]
               )|
               87\d
             )|
@@ -4645,7 +4641,7 @@
       <generalDesc>
         <nationalNumberPattern>
           [1-467]\d{9,10}|
-          55[0-46-9]\d{8}|
+          55[1-46-9]\d{8}|
           [34]\d{7}|
           55\d{7,8}|
           (?:
@@ -8917,12 +8913,15 @@
       <generalDesc>
         <nationalNumberPattern>
           [2579]\d{5,14}|
+          490[579]\d{1,4}|
           49(?:
+            01|
             [34]0|
             69|
             8\d
           )\d\d?|
           49(?:
+            0[468]|
             37|
             49|
             60|
@@ -8930,6 +8929,7 @@
             9\d
           )\d{1,3}|
           49(?:
+            0[023]|
             2[024-9]|
             3[2-689]|
             7[1-7]
@@ -8940,7 +8940,7 @@
             4[0-8]
           )\d{3,13}|
           49(?:
-            [015]\d|
+            [15]\d|
             2[13]|
             31|
             [46][1-8]
@@ -12443,14 +12443,9 @@
           (?:
             59(?:
               0(?:
-                0[1-68]|
-                [14][0-24-9]|
-                2[0-68]|
-                3[1-9]|
-                5[3-579]|
-                [68][0-689]|
-                7[08]|
-                9\d
+                [0-589]\d|
+                6[0-689]|
+                7[07-9]
               )|
               87\d
             )|
@@ -14338,8 +14333,7 @@
          4 regions i.e UK, Isle of Man, Jersey and Guernsey. -->
     <!-- http://static.ofcom.org.uk/static/numbering/ -->
     <!-- http://en.wikipedia.org/wiki/Telephone_numbers_in_the_United_Kingdom -->
-    <territory id="IM" countryCode="44" leadingDigits="74576|(?:16|7[56])24"
-               internationalPrefix="00" nationalPrefix="0"
+    <territory id="IM" countryCode="44" internationalPrefix="00" nationalPrefix="0"
                nationalPrefixForParsing="([25-8]\d{5})$|0|180020"
                nationalPrefixTransformRule="1624$1">
       <generalDesc>
@@ -14373,7 +14367,10 @@
           7(?:
             4576|
             [59]24\d|
-            624[0-4689]
+            62(?:
+              0\d|
+              4[0-4689]
+            )
           )\d{5}
         </nationalNumberPattern>
       </mobile>
@@ -15579,11 +15576,14 @@
       </availableFormats>
       <generalDesc>
         <nationalNumberPattern>
-          [1-9]\d{9}|
           (?:
             [1-8]\d\d|
             9
-          )\d{3,4}
+          )\d{3,4}|
+          (?:
+            [1-8]\d|
+            9[0-79]
+          )\d{8}
         </nationalNumberPattern>
       </generalDesc>
       <noInternationalDialling>
@@ -19960,9 +19960,15 @@
     <!-- http://www.itu.int/oth/T020200008D/en -->
     <territory id="MC" countryCode="377" internationalPrefix="00" nationalPrefix="0">
       <availableFormats>
+        <!-- National only toll-free numbers -->
+        <numberFormat pattern="(\d{2})(\d{2})(\d{2})(\d{2})">
+          <leadingDigits>80</leadingDigits>
+          <format>$1 $2 $3 $4</format>
+          <intlFormat>NA</intlFormat>
+        </numberFormat>
         <!-- National only fixed line numbers -->
         <numberFormat pattern="(\d{3})(\d{3})(\d{2})">
-          <leadingDigits>87</leadingDigits>
+          <leadingDigits>8</leadingDigits>
           <format>$1 $2 $3</format>
           <intlFormat>NA</intlFormat>
         </numberFormat>
@@ -19977,7 +19983,7 @@
              For the mobile prefix 3, we could not get authoritative information, so following
              the behaviour of fixed-line numbers beginning with 9 for now. -->
         <numberFormat pattern="(\d{2})(\d{2})(\d{2})(\d{2})">
-          <leadingDigits>[389]</leadingDigits>
+          <leadingDigits>[39]</leadingDigits>
           <format>$1 $2 $3 $4</format>
         </numberFormat>
         <!-- 9-digit mobile numbers. -->
@@ -20252,12 +20258,9 @@
           (?:
             59(?:
               0(?:
-                0[079]|
-                [14]3|
-                [27][79]|
-                3[03-7]|
-                5[0-268]|
-                87
+                [0-589]\d|
+                6[0-689]|
+                7[07-9]
               )|
               87\d
             )|
@@ -23152,11 +23155,11 @@
                internationalPrefix="00" mobileNumberPortableRegion="true">
       <availableFormats>
         <numberFormat pattern="(\d{3})(\d{2})(\d{3})">
-          <leadingDigits>[489]</leadingDigits>
+          <leadingDigits>8</leadingDigits>
           <format>$1 $2 $3</format>
         </numberFormat>
         <numberFormat pattern="(\d{2})(\d{2})(\d{2})(\d{2})">
-          <leadingDigits>[235-7]</leadingDigits>
+          <leadingDigits>[2-79]</leadingDigits>
           <format>$1 $2 $3 $4</format>
         </numberFormat>
       </availableFormats>
@@ -24401,7 +24404,7 @@
           9(?:
             [013-9]\d{8,10}|
             2(?:
-              [01]\d\d|
+              1\d\d|
               2(?:
                 [06-8]\d|
                 1[01]
@@ -28679,19 +28682,22 @@
         <possibleLengths national="10"/>
         <exampleNumber>5012345678</exampleNumber>
         <nationalNumberPattern>
-          5(?:
-            61(?:
-              011|
-              61\d
-            )|
-            82[2-5]\d\d
+          561(?:
+            011|
+            61\d
           )\d{4}|
+          5(?:
+            7(?:
+              2[4-9]|
+              5[0-3689]
+            )|
+            82[2-5]
+          )\d{6}|
           5(?:
             [03-5]\d|
             1[06]|
-            24|
+            [27]4|
             6[24]|
-            7[245]|
             9[46]
           )\d{7}
         </nationalNumberPattern>
@@ -29009,15 +29015,28 @@
           <leadingDigits>7</leadingDigits>
           <format>$1 $2 $3</format>
         </numberFormat>
+        <!-- 11 digit ITFS -->
+        <numberFormat pattern="(\d{5})(\d{2})(\d{4})">
+          <leadingDigits>0</leadingDigits>
+          <format>$1 $2 $3</format>
+          <intlFormat>NA</intlFormat>
+        </numberFormat>
       </availableFormats>
       <generalDesc>
         <nationalNumberPattern>
-          [2-689]\d{8}|
+          (?:
+            00801|
+            [2-689]\d\d
+          )\d{6}|
           7\d{9,10}|
           [2-8]\d{7}|
           2\d{6}
         </nationalNumberPattern>
       </generalDesc>
+      <noInternationalDialling>
+        <possibleLengths national="11"/>
+        <nationalNumberPattern>00801\d{6}</nationalNumberPattern>
+      </noInternationalDialling>
       <!-- Prefix 24 added due to numbers found online for two major commercial companies; it
            is possible they aren't fixed-line, but adding them here since we don't have better
            information for now. Prefix 90 is mentioned as reserved in http://www.ncc.gov.tw/
@@ -29135,10 +29154,13 @@
         </nationalNumberPattern>
       </mobile>
       <tollFree>
-        <possibleLengths national="8,9"/>
+        <possibleLengths national="8,9,11"/>
         <exampleNumber>800123456</exampleNumber>
         <nationalNumberPattern>
-          80[0-79]\d{6}|
+          (?:
+            00801|
+            80[0-79]
+          )\d{6}|
           800\d{5}
         </nationalNumberPattern>
       </tollFree>

@@ -9,6 +9,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+#  5544[2589] and 55460 are MVNO-owned prefixes.
+
 97250|Pelephone
 97251|Xphone
 972510|Wecom
@@ -34,16 +36,16 @@
 9725543|Maskyoo
 97255440|Merkaziya
 97255441|Cellran Cellular Communications
-97255442|Hot Mobile
+97255442|Xphone
 97255443|Yossi
 97255444|Cellran Cellular Communications
-97255445|Hot Mobile
+97255445|Voicenter
 97255446|Cellran Cellular Communications
 97255447|Cellran Cellular Communications
 97255448|Hot Mobile
-97255449|Hot Mobile
+97255449|Voye Global
 9725545|Maskyoo
-97255460|Hot Mobile
+97255460|Xphone
 97255461|Merkaziya
 97255465|Pelephone
 97255466|Pelephone
