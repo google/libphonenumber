@@ -252,15 +252,15 @@ public class AsYouTypeFormatterTest extends TestMetadataTestCase {
 
   public void testClearForgetsRememberedPosition() {
     AsYouTypeFormatter formatter = phoneUtil.getAsYouTypeFormatter(RegionCode.US);
-    formatter.inputDigitAndRememberPosition('6');
+    assertEquals("6", formatter.inputDigitAndRememberPosition('6'));
     assertEquals(1, formatter.getRememberedPosition());
 
     formatter.clear();
-    formatter.inputDigit('2');
+    assertEquals("2", formatter.inputDigit('2'));
     assertEquals(0, formatter.getRememberedPosition());
 
     // Typing a separator turns off automatic formatting for this number.
-    formatter.inputDigit('-');
+    assertEquals("2-", formatter.inputDigit('-'));
     assertEquals(0, formatter.getRememberedPosition());
   }
 
