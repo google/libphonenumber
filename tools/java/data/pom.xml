@@ -12,10 +12,6 @@
   <version>1.0-SNAPSHOT</version>
   <name>Libphonenumber Data tools</name>
 
-  <properties>
-    <gae.version>1.9.32</gae.version>
-  </properties>
-
   <repositories>
     <repository>
       <id>mvnrepository</id>
@@ -32,11 +28,6 @@
       <artifactId>junit</artifactId>
       <version>4.13.2</version>
       <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>javax.servlet</groupId>
-      <artifactId>servlet-api</artifactId>
-      <version>2.5</version>
     </dependency>
   </dependencies>
 
@@ -77,24 +68,6 @@
             </goals>
           </execution>
         </executions>
-      </plugin>
-      <plugin>
-        <groupId>org.mortbay.jetty</groupId>
-        <artifactId>maven-jetty-plugin</artifactId>
-        <version>6.1.26</version>
-        <configuration>
-          <webAppSourceDirectory>webapp</webAppSourceDirectory>
-          <scanIntervalSeconds>10</scanIntervalSeconds>
-          <webAppConfig>
-            <contextPath>/</contextPath>
-          </webAppConfig>
-          <connectors>
-            <connector implementation="org.mortbay.jetty.nio.SelectChannelConnector">
-              <port>8080</port>
-              <maxIdleTime>60000</maxIdleTime>
-            </connector>
-          </connectors>
-        </configuration>
       </plugin>
     </plugins>
   </build>

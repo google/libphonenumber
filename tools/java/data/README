@@ -1,16 +1,16 @@
-How to install the Appengine SDK to the Maven local repository?
-Note that this needs to be done only once.
-  $ mvn gae:unpack
-  Note that you don't need to manually download any SDK.
+This module contains the geocoding prefix reducer (CombineGeoData), a
+command-line tool that makes a geocoding data file as small as possible by
+combining adjacent prefixes that share the same description.
 
-How to generate the WAR?
+The tool assumes that the input contains no gaps (missing prefixes), so do not
+use it on incomplete data.
+
+How to build the tool?
   $ mvn package
-  $ mvn war:war
-  Note that this must be done before running the webapp locally and before
-  deploying it to Appengine.
 
-How to run the webapp locally?
-  $ mvn gae:run
+How to run the tool?
+  $ java -jar target/data-tools-1.0-SNAPSHOT-jar-with-dependencies.jar \
+      /path/to/input /path/to/output
 
-How to deploy the webapp to Appengine?
-  $ mvn gae:update
+  Each line of the input file is written as "prefix|description". Lines without
+  a "|" symbol are ignored.
