@@ -25,6 +25,9 @@ TEST(GenerateGeocodingDataTest, TestMakeStringLiteral) {
   EXPECT_EQ("\"\"", MakeStringLiteral(""));
   EXPECT_EQ("\"Op\"\"\\xc3\"\"\\xa9\"\"ra\"",
             MakeStringLiteral("Op\xc3\xa9ra"));
+  EXPECT_EQ("\"a\\\"b\"", MakeStringLiteral("a\"b"));
+  EXPECT_EQ("\"a\\\\b\"", MakeStringLiteral("a\\b"));
+  EXPECT_EQ("\"a\\\\\"", MakeStringLiteral("a\\"));
 }
 
 TEST(GenerateGeocodingDataTest, TestReplaceAll) {
