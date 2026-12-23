@@ -3534,15 +3534,19 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.testNumberLengthForType_ =
                 mobileDesc.possibleLengthArray());
         // The current list is sorted; we need to merge in the new list and
         // re-sort (duplicates are okay). Sorting isn't so expensive because the
-        // lists are very small.
-        possibleLengths.sort();
+        // lists are very small. By default, sort() compares numbers as strings,
+        // which would put 10 before 9.
+        var compareLengths = function(a, b) {
+          return a - b;
+        };
+        possibleLengths.sort(compareLengths);
 
         if (localLengths.length == 0) {
           localLengths = mobileDesc.possibleLengthLocalOnlyArray();
         } else {
           localLengths = localLengths.concat(
               mobileDesc.possibleLengthLocalOnlyArray());
-          localLengths.sort();
+          localLengths.sort(compareLengths);
         }
       }
     }
