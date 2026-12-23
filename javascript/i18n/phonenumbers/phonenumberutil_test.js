@@ -437,6 +437,20 @@ function testGetLengthOfNationalDestinationCode() {
       4, phoneUtil.getLengthOfNationalDestinationCode(INTERNATIONAL_TOLL_FREE));
 }
 
+function testGetLengthOfNationalDestinationCodeIgnoresExtension() {
+  // The test metadata formats this number as +376 12345, with no separate
+  // destination code.
+  /** @type {!i18n.phonenumbers.PhoneNumber} */
+  var number = new i18n.phonenumbers.PhoneNumber();
+  number.setCountryCode(376);
+  number.setNationalNumber(12345);
+  assertEquals(0, phoneUtil.getLengthOfNationalDestinationCode(number));
+
+  number.setExtension('321');
+  assertEquals(0, phoneUtil.getLengthOfNationalDestinationCode(number));
+  assertEquals('321', number.getExtension());
+}
+
 function testGetCountryMobileToken() {
   assertEquals(
       '9',
