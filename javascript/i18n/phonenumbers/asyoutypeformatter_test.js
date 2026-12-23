@@ -266,6 +266,21 @@ function testAYTFUSVanityNumber() {
   assertEquals('800 MY APPLE', f.inputDigit('E'));
 }
 
+function testClearForgetsRememberedPosition() {
+  /** @type {i18n.phonenumbers.AsYouTypeFormatter} */
+  var f = new i18n.phonenumbers.AsYouTypeFormatter(RegionCode.US);
+  assertEquals('6', f.inputDigitAndRememberPosition('6'));
+  assertEquals(1, f.getRememberedPosition());
+
+  f.clear();
+  assertEquals('2', f.inputDigit('2'));
+  assertEquals(0, f.getRememberedPosition());
+
+  // Typing a separator turns off automatic formatting for this number.
+  assertEquals('2-', f.inputDigit('-'));
+  assertEquals(0, f.getRememberedPosition());
+}
+
 function testAYTFAndRememberPositionUS() {
   /** @type {i18n.phonenumbers.AsYouTypeFormatter} */
   var f = new i18n.phonenumbers.AsYouTypeFormatter(RegionCode.US);

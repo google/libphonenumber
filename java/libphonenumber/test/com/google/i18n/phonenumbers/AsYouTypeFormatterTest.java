@@ -250,6 +250,20 @@ public class AsYouTypeFormatterTest extends TestMetadataTestCase {
     assertEquals("800 MY APPLE", formatter.inputDigit('E'));
   }
 
+  public void testClearForgetsRememberedPosition() {
+    AsYouTypeFormatter formatter = phoneUtil.getAsYouTypeFormatter(RegionCode.US);
+    assertEquals("6", formatter.inputDigitAndRememberPosition('6'));
+    assertEquals(1, formatter.getRememberedPosition());
+
+    formatter.clear();
+    assertEquals("2", formatter.inputDigit('2'));
+    assertEquals(0, formatter.getRememberedPosition());
+
+    // Typing a separator turns off automatic formatting for this number.
+    assertEquals("2-", formatter.inputDigit('-'));
+    assertEquals(0, formatter.getRememberedPosition());
+  }
+
   public void testAYTFAndRememberPositionUS() {
     AsYouTypeFormatter formatter = phoneUtil.getAsYouTypeFormatter(RegionCode.US);
     assertEquals("1", formatter.inputDigitAndRememberPosition('1'));
