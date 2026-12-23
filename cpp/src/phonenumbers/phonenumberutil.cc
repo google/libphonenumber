@@ -2249,8 +2249,18 @@ PhoneNumberUtil::ErrorType PhoneNumberUtil::BuildNationalNumberForParsing(
     // missing, as we have seen in some of the phone number inputs. In that
     // case, we append everything from the beginning.
     size_t index_of_rfc_prefix = number_to_parse.find(kRfc3966Prefix);
-    int index_of_national_number = (index_of_rfc_prefix != string::npos) ?
-        static_cast<int>(index_of_rfc_prefix + strlen(kRfc3966Prefix)) : 0;
+    size_t index_of_national_number = 0;
+    if (index_of_rfc_prefix != string::npos) {
+      const size_t start_of_national_number =
+          index_of_rfc_prefix + strlen(kRfc3966Prefix);
+      // Only a "tel:" that precedes the phone-context is the RFC3966 scheme
+      // prefix. A later occurrence, for example inside an isdn-subaddress, is
+      // part of the parameters and is treated the same way as a missing
+      // prefix.
+      if (start_of_national_number <= index_of_phone_context) {
+        index_of_national_number = start_of_national_number;
+      }
+    }
     StrAppend(
         national_number,
         number_to_parse.substr(
