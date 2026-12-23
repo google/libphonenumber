@@ -310,6 +310,21 @@ TEST_F(AsYouTypeFormatterTest, AYTF_USVanityNumber) {
   EXPECT_EQ("800 MY APPLE", formatter_->InputDigit('E', &result_));
 }
 
+TEST_F(AsYouTypeFormatterTest, ClearForgetsRememberedPosition) {
+  formatter_.reset(phone_util_.GetAsYouTypeFormatter(RegionCode::US()));
+
+  EXPECT_EQ("6", formatter_->InputDigitAndRememberPosition('6', &result_));
+  EXPECT_EQ(1, formatter_->GetRememberedPosition());
+
+  formatter_->Clear();
+  EXPECT_EQ("2", formatter_->InputDigit('2', &result_));
+  EXPECT_EQ(0, formatter_->GetRememberedPosition());
+
+  // Typing a separator turns off automatic formatting for this number.
+  EXPECT_EQ("2-", formatter_->InputDigit('-', &result_));
+  EXPECT_EQ(0, formatter_->GetRememberedPosition());
+}
+
 TEST_F(AsYouTypeFormatterTest, AYTFAndRememberPositionUS) {
   formatter_.reset(phone_util_.GetAsYouTypeFormatter(RegionCode::US()));
 
