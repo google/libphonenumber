@@ -83,6 +83,34 @@ const char PhoneNumberUtil::kValidPunctuation[] =
 // static
 const char PhoneNumberUtil::kCaptureUpToSecondNumberStart[] = "(.*)[\\\\/] *x";
 
+// On text without a separator, a backtracking engine such as ICU tries each
+// start position, which takes quadratic time. The regular expression therefore
+// runs only on the first line that contains a separator. "." does not match
+// "\n", so a match is always within one line. ICU also ends a line at other
+// characters, such as "\r". They do not change the result, but long text before
+// one of them can still be slow.
+void PhoneNumberUtil::TrimAfterSecondNumberStart(const RegExp& pattern,
+                                                 string* number) {
+  size_t start = 0;
+  while (start < number->size()) {
+    const size_t end = std::min(number->find('\n', start), number->size());
+    const string line = number->substr(start, end - start);
+    size_t separator = line.find_first_of("/\\");
+    while (separator != string::npos) {
+      const size_t next = line.find_first_not_of(' ', separator + 1);
+      if (next != string::npos && line[next] == 'x') {
+        string trimmed;
+        if (pattern.PartialMatch(line, &trimmed)) {
+          number->assign(trimmed);
+        }
+        return;
+      }
+      separator = line.find_first_of("/\\", separator + 1);
+    }
+    start = end + 1;
+  }
+}
+
 // static
 const char PhoneNumberUtil::kRegionCodeForNonGeoEntity[] = "001";
 
@@ -2447,8 +2475,8 @@ void PhoneNumberUtil::ExtractPossibleNumber(const string& number,
   }
 
   // Now remove any extra numbers at the end.
-  reg_exps_->capture_up_to_second_number_start_pattern_->
-      PartialMatch(*extracted_number, extracted_number);
+  TrimAfterSecondNumberStart(
+      *reg_exps_->capture_up_to_second_number_start_pattern_, extracted_number);
 }
 
 bool PhoneNumberUtil::IsPossibleNumber(const PhoneNumber& number) const {

@@ -389,6 +389,37 @@ TEST_F(PhoneNumberMatcherTest, ContainsMoreThanOneSlashInNationalNumber) {
   EXPECT_TRUE(ContainsMoreThanOneSlashInNationalNumber(number, candidate));
 }
 
+TEST_F(PhoneNumberMatcherTest, FindsPhoneNumberBeforeSecondNumberSeparator) {
+  const string text = "650-253-0000 /x 212-555-1212";
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+  ASSERT_TRUE(matcher.HasNext());
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(0, match.start());
+  EXPECT_EQ("650-253-0000 ", match.raw_string());
+  PhoneNumber expected;
+  phone_util_.Parse("650-253-0000", RegionCode::US(), &expected);
+  EXPECT_EQ(expected, match.number());
+}
+
+TEST_F(PhoneNumberMatcherTest, FindsInnerMatchesWithUtf8ByteOffsets) {
+  const string prefix = "999-999-9999 — ";
+  const string text = prefix + "６５０-２５３-００００ / 650-253-0000";
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+  ASSERT_TRUE(matcher.HasNext());
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(static_cast<int>(prefix.size() +
+                             string("６５０-２５３-００００ /").size()),
+            match.start());
+  EXPECT_EQ(" 650-253-0000", match.raw_string());
+  PhoneNumber expected;
+  phone_util_.Parse("650-253-0000", RegionCode::US(), &expected);
+  EXPECT_EQ(expected, match.number());
+}
+
 // See PhoneNumberUtilTest::ParseNationalNumber.
 TEST_F(PhoneNumberMatcherTest, FindNationalNumber) {
   // Same cases as in ParseNationalNumber.
@@ -582,6 +613,34 @@ TEST_F(PhoneNumberMatcherTest, FourMatchesInARow) {
   EXPECT_TRUE(matcher.HasNext());
   EXPECT_TRUE(matcher.Next(&match));
   AssertMatchProperties(match, text, number4, RegionCode::US());
+}
+
+TEST_F(PhoneNumberMatcherTest, IteratesWithUtf8OffsetsAfterRejectedCandidate) {
+  const string invalid = "000-000-0000";
+  const string first = "415-666-7777";
+  const string second = "800-443-1223";
+  const string text = StrCat("é ", invalid, " <b>", first,
+                             "</b> 😀 ", second);
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(first, match.raw_string());
+  EXPECT_EQ(static_cast<int>(text.find(first)), match.start());
+  EXPECT_EQ(static_cast<int>(text.find(first) + first.size()), match.end());
+  PhoneNumber expected_first;
+  phone_util_.Parse(first, RegionCode::US(), &expected_first);
+  EXPECT_EQ(expected_first, match.number());
+
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(second, match.raw_string());
+  EXPECT_EQ(static_cast<int>(text.find(second)), match.start());
+  EXPECT_EQ(static_cast<int>(text.find(second) + second.size()), match.end());
+  PhoneNumber expected_second;
+  phone_util_.Parse(second, RegionCode::US(), &expected_second);
+  EXPECT_EQ(expected_second, match.number());
+  EXPECT_FALSE(matcher.HasNext());
 }
 
 TEST_F(PhoneNumberMatcherTest, MatchesFoundWithMultipleSpaces) {

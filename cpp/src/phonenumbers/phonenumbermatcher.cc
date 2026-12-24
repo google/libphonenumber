@@ -410,6 +410,7 @@ PhoneNumberMatcher::PhoneNumberMatcher(const PhoneNumberUtil& util,
       alternate_formats_(AlternateFormats::GetInstance()),
       phone_util_(util),
       text_(text),
+      search_input_(reg_exps_->regexp_factory_for_pattern_->CreateInput(text)),
       preferred_region_(region_code),
       leniency_(leniency),
       max_tries_(max_tries),
@@ -426,6 +427,7 @@ PhoneNumberMatcher::PhoneNumberMatcher(const string& text,
       alternate_formats_(NULL),  // Not used.
       phone_util_(*PhoneNumberUtil::GetInstance()),
       text_(text),
+      search_input_(reg_exps_->regexp_factory_for_pattern_->CreateInput(text)),
       preferred_region_(region_code),
       leniency_(VALID),
       max_tries_(numeric_limits<int>::max()),
@@ -681,16 +683,15 @@ bool PhoneNumberMatcher::Next(PhoneNumberMatch* match) {
 bool PhoneNumberMatcher::Find(int index, PhoneNumberMatch* match) {
   DCHECK(match);
 
-  scoped_ptr<RegExpInput> text(
-      reg_exps_->regexp_factory_for_pattern_->CreateInput(text_.substr(index)));
+  search_input_->SetPosition(index);
   string candidate;
   while ((max_tries_ > 0) &&
-         reg_exps_->pattern_->FindAndConsume(text.get(), &candidate)) {
+         reg_exps_->pattern_->FindAndConsume(search_input_.get(), &candidate)) {
     int start = static_cast<int>(
-        text_.length() - text->Length() - candidate.length());
+        text_.length() - search_input_->Length() - candidate.length());
     // Check for extra numbers at the end.
-    reg_exps_->capture_up_to_second_number_start_pattern_->
-        PartialMatch(candidate, &candidate);
+    PhoneNumberUtil::TrimAfterSecondNumberStart(
+        *reg_exps_->capture_up_to_second_number_start_pattern_, &candidate);
     if (ExtractMatch(candidate, start, match)) {
       return true;
     }
