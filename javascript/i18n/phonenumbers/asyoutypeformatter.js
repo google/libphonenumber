@@ -1027,11 +1027,11 @@ i18n.phonenumbers.AsYouTypeFormatter.prototype.
 
 /**
  * Accrues digits and the plus sign to accruedInputWithoutFormatting for later
- * use. If nextChar contains a digit in non-ASCII format (e.g. the full-width
- * version of digits), it is first normalized to the ASCII version. The return
- * value is nextChar itself, or its normalized version, if nextChar is a digit
- * in non-ASCII format. This method assumes its input is either a digit or the
- * plus sign.
+ * use. If nextChar contains a digit or a plus sign in non-ASCII format (e.g.
+ * the full-width version), it is first normalized to the ASCII
+ * version. The return value is nextChar itself, or its normalized version, if
+ * nextChar is in non-ASCII format. This method assumes its input is either a
+ * digit or the plus sign.
  *
  * @param {string} nextChar
  * @param {boolean} rememberPosition
@@ -1044,9 +1044,9 @@ i18n.phonenumbers.AsYouTypeFormatter.prototype.
 
   /** @type {string} */
   var normalizedChar;
-  if (nextChar == i18n.phonenumbers.PhoneNumberUtil.PLUS_SIGN) {
-    normalizedChar = nextChar;
-    this.accruedInputWithoutFormatting_.append(nextChar);
+  if (i18n.phonenumbers.PhoneNumberUtil.PLUS_CHARS_PATTERN.test(nextChar)) {
+    normalizedChar = i18n.phonenumbers.PhoneNumberUtil.PLUS_SIGN;
+    this.accruedInputWithoutFormatting_.append(normalizedChar);
   } else {
     normalizedChar = i18n.phonenumbers.PhoneNumberUtil.DIGIT_MAPPINGS[nextChar];
     this.accruedInputWithoutFormatting_.append(normalizedChar);

@@ -239,6 +239,38 @@ function testAYTFUSFullWidthCharacters() {
   assertEquals('650 253 2222', f.inputDigit('\uFF12'));
 }
 
+function testAYTFFullWidthPlusSign() {
+  /** @type {i18n.phonenumbers.AsYouTypeFormatter} */
+  var f = new i18n.phonenumbers.AsYouTypeFormatter(RegionCode.JP);
+  assertEquals('\uFF0B', f.inputDigit('\uFF0B'));
+  assertEquals('\uFF0B\uFF18', f.inputDigit('\uFF18'));
+  assertEquals('+81 ', f.inputDigit('\uFF11'));
+  assertEquals('+81 5', f.inputDigit('\uFF15'));
+  assertEquals('+81 50', f.inputDigit('\uFF10'));
+  assertEquals('+81 50 2', f.inputDigit('\uFF12'));
+  assertEquals('+81 50 23', f.inputDigit('\uFF13'));
+  assertEquals('+81 50 234', f.inputDigit('\uFF14'));
+  assertEquals('+81 50 2345', f.inputDigit('\uFF15'));
+  assertEquals('+81 50 2345 6', f.inputDigit('\uFF16'));
+  assertEquals('+81 50 2345 67', f.inputDigit('\uFF17'));
+  assertEquals('+81 50 2345 678', f.inputDigit('\uFF18'));
+  assertEquals('+81 50 2345 6789', f.inputDigit('\uFF19'));
+
+  f.clear();
+  // The full-width plus sign also works together with ASCII digits.
+  assertEquals('\uFF0B', f.inputDigit('\uFF0B'));
+  assertEquals('\uFF0B8', f.inputDigit('8'));
+  assertEquals('+81 ', f.inputDigit('1'));
+  assertEquals('+81 5', f.inputDigitAndRememberPosition('5'));
+  assertEquals(5, f.getRememberedPosition());
+  assertEquals('+81 50', f.inputDigit('0'));
+  assertEquals('+81 50 2', f.inputDigit('2'));
+  assertEquals(5, f.getRememberedPosition());
+  // Like the ASCII plus sign, it can only appear at the beginning of the
+  // number.
+  assertEquals('\uFF0B81502\uFF0B', f.inputDigit('\uFF0B'));
+}
+
 function testAYTFUSMobileShortCode() {
   /** @type {i18n.phonenumbers.AsYouTypeFormatter} */
   var f = new i18n.phonenumbers.AsYouTypeFormatter(RegionCode.US);
