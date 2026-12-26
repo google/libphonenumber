@@ -165,10 +165,10 @@ class AsYouTypeFormatter {
   bool AttemptToExtractCountryCode();
 
   // Accrues digits and the plus sign to accrued_input_without_formatting for
-  // later use. If next_char contains a digit in non-ASCII format (e.g the
-  // full-width version of digits), it is first normalized to the ASCII
+  // later use. If next_char contains a digit or a plus sign in non-ASCII format
+  // (e.g the full-width version), it is first normalized to the ASCII
   // version. The return value is next_char itself, or its normalized version,
-  // if next_char is a digit in non-ASCII format.
+  // if next_char is in non-ASCII format.
   char NormalizeAndAccrueDigitsAndPlusSign(char32 next_char,
                                            bool remember_position);
 
