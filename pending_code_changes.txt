@@ -2,3 +2,5 @@ Code changes:
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
+ - Fixed formatOutOfCountryKeepingAlphaChars in the JavaScript library to strip
+   the extension from the raw input, so it is no longer included twice.

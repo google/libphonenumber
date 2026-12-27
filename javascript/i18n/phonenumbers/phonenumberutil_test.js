@@ -967,6 +967,15 @@ function testFormatOutOfCountryKeepingAlphaChars() {
       phoneUtil.formatOutOfCountryKeepingAlphaChars(
           alphaNumericNumber, RegionCode.BS));
 
+  // Testing a number with extension.
+  /** @type {!i18n.phonenumbers.PhoneNumber} */
+  var alphaNumericNumberWithExtn =
+      phoneUtil.parseAndKeepRawInput('800 SIX-flag ext. 1234', RegionCode.US);
+  assertEquals(
+      '0011 1 800 SIX-FLAG extn. 1234',
+      phoneUtil.formatOutOfCountryKeepingAlphaChars(
+          alphaNumericNumberWithExtn, RegionCode.AU));
+
   // Testing that if the raw input doesn't exist, it is formatted using
   // formatOutOfCountryCallingNumber.
   alphaNumericNumber.clearRawInput();
