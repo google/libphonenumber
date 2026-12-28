@@ -2,3 +2,6 @@ Code changes:
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
+ - Escaped the geocoding data that the combine-geodata servlet writes into
+   its HTML response, so a description pasted into the form can no longer
+   inject markup into the generated page.

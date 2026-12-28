@@ -19,7 +19,9 @@
 package com.google.i18n.phonenumbers;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
 
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -32,15 +34,51 @@ public class CombineGeoDataServlet extends HttpServlet {
   @Override
   public void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
     resp.setContentType("text/html;charset=UTF-8");
-    String input = req.getParameter("geodata");
-    resp.getOutputStream().print("<html><head>");
-    resp.getOutputStream().print(
-        "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\"></head>");
-    resp.getOutputStream().print("<body>");
-    CombineGeoData combineGeoData = new CombineGeoData(
-        new ByteArrayInputStream(input.getBytes()), resp.getOutputStream(), "<br>");
-    combineGeoData.run();
-    resp.getOutputStream().print("</body></html>");
-    resp.getOutputStream().flush();
+    PrintWriter writer = resp.getWriter();
+    writer.print(combineToHtml(req.getParameter("geodata")));
+    writer.flush();
+  }
+
+  /**
+   * Runs the combination tool over the posted geocoding data and wraps its output in an HTML page.
+   * The descriptions come straight from the request, so they are escaped on the way in.
+   */
+  static String combineToHtml(String input) throws IOException {
+    ByteArrayOutputStream combined = new ByteArrayOutputStream();
+    new CombineGeoData(new ByteArrayInputStream(input.getBytes()), combined, "\n").run();
+    return "<html><head>"
+        + "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\"></head>"
+        + "<body><pre>"
+        + escapeHtml(combined.toString())
+        + "</pre></body></html>";
+  }
+
+  /** Escapes the characters that would otherwise be read as markup in the generated page. */
+  private static String escapeHtml(String text) {
+    StringBuilder escaped = new StringBuilder(text.length());
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      switch (c) {
+        case '&':
+          escaped.append("&amp;");
+          break;
+        case '<':
+          escaped.append("&lt;");
+          break;
+        case '>':
+          escaped.append("&gt;");
+          break;
+        case '"':
+          escaped.append("&quot;");
+          break;
+        case '\'':
+          escaped.append("&#39;");
+          break;
+        default:
+          escaped.append(c);
+          break;
+      }
+    }
+    return escaped.toString();
   }
 }
