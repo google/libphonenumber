@@ -2,3 +2,7 @@ Code changes:
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
+ - Quoted the caller supplied carrier code before splicing it into the region's
+   carrier code formatting rule, so a dollar sign or backslash in it is no
+   longer read as a group reference or an escape when the rule is used as a
+   replacement string.

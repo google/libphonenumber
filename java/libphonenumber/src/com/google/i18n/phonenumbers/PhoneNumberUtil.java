@@ -2004,9 +2004,13 @@ public class PhoneNumberUtil {
     if (numberFormat == PhoneNumberFormat.NATIONAL
         && carrierCode != null && carrierCode.length() > 0
         && formattingPattern.getDomesticCarrierCodeFormattingRule().length() > 0) {
-      // Replace the $CC in the formatting rule with the desired carrier code.
+      // Replace the $CC in the formatting rule with the desired carrier code. The carrier code is
+      // caller supplied data rather than part of a formatting rule, so it is quoted to stop a
+      // dollar sign or backslash in it being read as a group reference or an escape. It passes
+      // through the two replacement expansions below, each of which removes one level of quoting.
       String carrierCodeFormattingRule = formattingPattern.getDomesticCarrierCodeFormattingRule();
-      carrierCodeFormattingRule = carrierCodeFormattingRule.replace(CC_STRING, carrierCode);
+      carrierCodeFormattingRule = carrierCodeFormattingRule.replace(CC_STRING,
+          Matcher.quoteReplacement(Matcher.quoteReplacement(carrierCode.toString())));
       // Now replace the $FG in the formatting rule with the first group and the carrier code
       // combined in the appropriate way.
       numberFormatRule = FIRST_GROUP_PATTERN.matcher(numberFormatRule)

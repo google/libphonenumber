@@ -805,6 +805,22 @@ public class PhoneNumberUtilTest extends TestMetadataTestCase {
         phoneUtil.formatNationalNumberWithCarrierCode(UNKNOWN_COUNTRY_CODE_NO_RAW_INPUT, "89"));
   }
 
+  public void testFormatWithCarrierCodeContainingReplacementSyntax() {
+    // The carrier code is spliced into the region's carrier code formatting rule, which is then
+    // used as a replacement string, so characters that are special there must stay literal.
+    PhoneNumber arMobile = new PhoneNumber().setCountryCode(54).setNationalNumber(92234654321L);
+    assertEquals("02234 $1 65-4321",
+                 phoneUtil.formatNationalNumberWithCarrierCode(arMobile, "$1"));
+    assertEquals("02234 $9 65-4321",
+                 phoneUtil.formatNationalNumberWithCarrierCode(arMobile, "$9"));
+    assertEquals("02234 \\ 65-4321",
+                 phoneUtil.formatNationalNumberWithCarrierCode(arMobile, "\\"));
+    // The number's own preferred domestic carrier code reaches the same code.
+    arMobile.setPreferredDomesticCarrierCode("$1");
+    assertEquals("02234 $1 65-4321",
+                 phoneUtil.formatNationalNumberWithPreferredCarrierCode(arMobile, "14"));
+  }
+
   public void testFormatWithPreferredCarrierCode() {
     // We only support this for AR in our test metadata.
     PhoneNumber arNumber = new PhoneNumber();
