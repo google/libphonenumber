@@ -227,7 +227,7 @@ string MakeStringLiteral(const string& s) {
       if (prev_is_hex == 2) {
         buffer << "\"\"";
       }
-      if (c == '\'') {
+      if (c == '\'' || c == '"' || c == '\\') {
         buffer << "\\";
       }
       buffer << c;
