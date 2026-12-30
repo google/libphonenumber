@@ -496,8 +496,8 @@ i18n.phonenumbers.AsYouTypeFormatter.prototype.clear = function() {
  * @param {string} nextChar the most recently entered digit of a phone number.
  *     Formatting characters are allowed, but as soon as they are encountered
  *     this method formats the number as entered and not 'as you type' anymore.
- *     Full width digits and Arabic-indic digits are allowed, and will be shown
- *     as they are.
+ *     Full-width and Arabic-Indic digits are accepted. The formatted output
+ *     may show them as ASCII digits.
  * @return {string} the partially formatted phone number.
  */
 i18n.phonenumbers.AsYouTypeFormatter.prototype.inputDigit = function(nextChar) {
