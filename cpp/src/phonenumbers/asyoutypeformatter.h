@@ -62,8 +62,9 @@ class AsYouTypeFormatter {
   // Formats a phone number on-the-fly as each digit is entered.
   // next_char is the most recently entered digit of a phone number. Formatting
   // characters are allowed, but as soon as they are encountered this method
-  // formats the number as entered and not "as you type" anymore. Full width
-  // digits and Arabic-indic digits are allowed, and will be shown as they are.
+  // formats the number as entered and not "as you type" anymore. Full-width
+  // and Arabic-Indic digits are accepted. The formatted output may show them
+  // as ASCII digits.
   // Returns the partially formatted phone number (which is a reference to the
   // given string parameter for convenience).
   const string& InputDigit(char32 next_char, string* result);
