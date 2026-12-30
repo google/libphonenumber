@@ -2322,6 +2322,33 @@ function testIsPossibleNumberForTypeWithReason_FixedLineOrMobile() {
       VR.TOO_LONG,
       phoneUtil.isPossibleNumberForTypeWithReason(
           number, PNT.FIXED_LINE_OR_MOBILE));
+
+  // In Argentina, fixed-line numbers have 6 to 10 digits and mobile numbers
+  // have 10 or 11. This checks that lengths are not compared as strings.
+  number.setCountryCode(54);
+  number.setNationalNumber(12345);
+  assertEquals(
+      VR.TOO_SHORT,
+      phoneUtil.isPossibleNumberForTypeWithReason(
+          number, PNT.FIXED_LINE_OR_MOBILE));
+
+  number.setNationalNumber(123456);
+  assertEquals(
+      VR.IS_POSSIBLE,
+      phoneUtil.isPossibleNumberForTypeWithReason(
+          number, PNT.FIXED_LINE_OR_MOBILE));
+
+  number.setNationalNumber(12345678901);
+  assertEquals(
+      VR.IS_POSSIBLE,
+      phoneUtil.isPossibleNumberForTypeWithReason(
+          number, PNT.FIXED_LINE_OR_MOBILE));
+
+  number.setNationalNumber(123456789012);
+  assertEquals(
+      VR.TOO_LONG,
+      phoneUtil.isPossibleNumberForTypeWithReason(
+          number, PNT.FIXED_LINE_OR_MOBILE));
 }
 
 function testIsNotPossibleNumber() {

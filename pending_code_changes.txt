@@ -2,3 +2,6 @@ Code changes:
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
+ - Fixed isPossibleNumberForType and isPossibleNumberForTypeWithReason in the
+   JavaScript version for FIXED_LINE_OR_MOBILE. Possible lengths were sorted as
+   strings, so valid numbers could be reported as too short or too long.
