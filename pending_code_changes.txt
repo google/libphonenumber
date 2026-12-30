@@ -2,3 +2,7 @@ Code changes:
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
+ - Built the set of alpha characters accepted in phone numbers with a locale
+   independent lower-case conversion in the Java version, so RFC3966
+   phone-context domains and alpha numbers are validated the same way under
+   every default locale.
