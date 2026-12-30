@@ -170,6 +170,15 @@ TEST(UnicodeString, TempSubStringWithInvalidInputs) {
   EXPECT_EQ(UnicodeString(""), s.tempSubString(2, 6));
 }
 
+TEST(UnicodeString, TempSubStringWithStartAndLengthPastTheEnd) {
+  UnicodeString s("hello");
+  // start and length are each in range on their own, but together they reach
+  // past the end of the string.
+  string utf8;
+  s.tempSubString(3, 3).toUTF8String(utf8);
+  EXPECT_EQ("", utf8);
+}
+
 TEST(UnicodeString, TempSubString) {
   UnicodeString s("hello");
   EXPECT_EQ(UnicodeString(""), s.tempSubString(0, 0));
@@ -199,6 +208,12 @@ TEST(UnicodeString, OperatorEqualWithNonAscii) {
   UnicodeString s("hello");
   s = UnicodeString("hel\xEF\xBC\x91\xEF\xBC\x90" /* １０ */);
   EXPECT_EQ(UnicodeString("hel\xEF\xBC\x91\xEF\xBC\x90"), s);
+}
+
+TEST(UnicodeString, ComparisonWithDifferentLengths) {
+  EXPECT_FALSE(UnicodeString("he") == UnicodeString("hello"));
+  EXPECT_FALSE(UnicodeString("") == UnicodeString("hello"));
+  EXPECT_FALSE(UnicodeString("hello") == UnicodeString("he"));
 }
 
 TEST(UnicodeString, OperatorBracket) {

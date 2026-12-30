@@ -16,12 +16,10 @@
 
 #include "phonenumbers/unicodestring.h"
 
-#include <algorithm>
 #include <cassert>
 #include <iterator>
 
 using std::advance;
-using std::equal;
 
 namespace i18n {
 namespace phonenumbers {
@@ -35,7 +33,10 @@ UnicodeString& UnicodeString::operator=(const UnicodeString& src) {
 }
 
 bool UnicodeString::operator==(const UnicodeString& rhs) const {
-  return equal(text_.begin(), text_.end(), rhs.text_.begin());
+  // UnicodeText::operator== compares the byte lengths first. Walking only this
+  // string's range would read past the end of a shorter rhs, and would report
+  // a match whenever this string is a prefix of rhs.
+  return text_ == rhs.text_;
 }
 
 void UnicodeString::append(const UnicodeString& unicode_string) {
@@ -88,7 +89,9 @@ UnicodeString UnicodeString::tempSubString(int start, int length) const {
   if (length == std::numeric_limits<int>::max()) {
     length = unicodestring_length - start;
   }
-  if (start > unicodestring_length || length > unicodestring_length) {
+  // start and length have to be in range together: advancing an iterator past
+  // the end of the text reads beyond the buffer it points to.
+  if (start < 0 || length < 0 || length > unicodestring_length - start) {
     return UnicodeString("");
   }
   UnicodeText::const_iterator start_it = text_.begin();

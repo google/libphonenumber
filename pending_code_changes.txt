@@ -5,3 +5,7 @@ Code changes:
  - Stopped the metadata build tool from resolving external XML entities, so
    building metadata no longer reads files or makes network requests named by
    the input XML.
+ - Fixed out-of-bounds reads in the C++ UnicodeString helper: tempSubString
+   checked start and length against the string length separately but never
+   against each other, and the equality operator compared only the left
+   operand's range, reading past the end of a shorter right operand.
