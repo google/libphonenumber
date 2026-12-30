@@ -477,6 +477,19 @@ public class PhoneNumberUtilTest extends TestMetadataTestCase {
                  expectedOutput, PhoneNumberUtil.normalize(inputNumber).toString());
   }
 
+  public void testNormaliseOtherDigitsInAlphaNumber() {
+    // Wide-ascii and Arabic-Indic digits must not be dropped when the number has letters.
+    StringBuilder inputNumber = new StringBuilder("\uFF11-\uFF18\uFF10\uFF10-FLOWERS");
+    assertEquals("18003569377", PhoneNumberUtil.normalize(inputNumber).toString());
+    inputNumber = new StringBuilder("\u0661-800-FLOW\u0665");
+    assertEquals("180035695", PhoneNumberUtil.normalize(inputNumber).toString());
+  }
+
+  public void testParseAlphaNumberWithOtherDigits() throws Exception {
+    assertEquals(phoneUtil.parse("1-800-356-9377", RegionCode.US),
+                 phoneUtil.parse("\uFF11-\uFF18\uFF10\uFF10-FLOWERS", RegionCode.US));
+  }
+
   public void testNormaliseLongNumericInputDoesNotThrow() {
     StringBuilder inputNumber = new StringBuilder("+");
     for (int i = 0; i < 5000; i++) {
