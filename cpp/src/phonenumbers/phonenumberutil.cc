@@ -3290,7 +3290,7 @@ PhoneNumberUtil::MatchType PhoneNumberUtil::IsNumberMatchWithOneString(
     string first_number_region;
     GetRegionCodeForCountryCode(first_number.country_code(),
                                 &first_number_region);
-    if (first_number_region != RegionCode::GetUnknown()) {
+    if (IsValidRegionCode(first_number_region)) {
       PhoneNumber second_number_with_first_number_region;
       Parse(second_number, first_number_region,
             &second_number_with_first_number_region);
@@ -3301,8 +3301,8 @@ PhoneNumberUtil::MatchType PhoneNumberUtil::IsNumberMatchWithOneString(
       }
       return match;
     } else {
-      // If the first number didn't have a valid country calling code, then we
-      // parse the second number without one as well.
+      // If the first number has no region to use for parsing, parse the second
+      // number without a default region.
       error_type = ParseHelper(second_number, RegionCode::GetUnknown(), false,
                                false, &second_number_as_proto);
       if (error_type == NO_PARSING_ERROR) {

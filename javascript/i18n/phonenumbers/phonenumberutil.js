@@ -4627,8 +4627,7 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.isNumberMatch =
         /** @type {string} */
         var secondNumberRegion = this.getRegionCodeForCountryCode(
             secondNumberIn.getCountryCodeOrDefault());
-        if (secondNumberRegion !=
-            i18n.phonenumbers.PhoneNumberUtil.UNKNOWN_REGION_) {
+        if (this.isValidRegionCode_(secondNumberRegion)) {
           try {
             firstNumber = this.parse(firstNumberIn, secondNumberRegion);
           } catch (e2) {
@@ -4643,8 +4642,8 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.isNumberMatch =
           return match;
         }
       }
-      // If the second number is a string or doesn't have a valid country
-      // calling code, we parse the first number without country calling code.
+      // If the second number is a string or has no region to use for parsing,
+      // parse the first number without a default region.
       try {
         firstNumber = this.parseHelper_(firstNumberIn, null, false, false);
       } catch (e2) {

@@ -3643,7 +3643,7 @@ public class PhoneNumberUtil {
         // EXACT_MATCH is returned, we replace this with NSN_MATCH.
         String firstNumberRegion = getRegionCodeForCountryCode(firstNumber.getCountryCode());
         try {
-          if (!firstNumberRegion.equals(UNKNOWN_REGION)) {
+          if (isValidRegionCode(firstNumberRegion)) {
             PhoneNumber secondNumberWithFirstNumberRegion = parse(secondNumber, firstNumberRegion);
             MatchType match = isNumberMatch(firstNumber, secondNumberWithFirstNumberRegion);
             if (match == MatchType.EXACT_MATCH) {
@@ -3651,8 +3651,8 @@ public class PhoneNumberUtil {
             }
             return match;
           } else {
-            // If the first number didn't have a valid country calling code, then we parse the
-            // second number without one as well.
+            // If the first number has no region to use for parsing, parse the second number
+            // without a default region.
             PhoneNumber secondNumberProto = new PhoneNumber();
             parseHelper(secondNumber, null, false, false, secondNumberProto);
             return isNumberMatch(firstNumber, secondNumberProto);
