@@ -404,6 +404,27 @@ TEST_F(RegExpAdapterTest, TestGlobalReplace) {
   }
 }
 
+TEST_F(RegExpAdapterTest, TestGlobalReplaceIsAllOrNothing) {
+  // The second match is long enough to exhaust ICU's default backtracking stack
+  // limit after the first match has already been replaced.
+  const string original = "ac" + string(1000000, 'a') + "c";
+  for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
+       ++it) {
+    const RegExpTestContext& context = **it;
+    const scoped_ptr<const RegExp> reg_exp(
+        context.factory->CreateRegExp("(a)*c"));
+    string input = original;
+
+    // RE2 has no such limit and replaces both matches. The strings are compared
+    // with EXPECT_TRUE to keep a megabyte out of the failure message.
+    if (reg_exp->GlobalReplace(&input, "x")) {
+      EXPECT_TRUE(input == "xx") << ErrorMessage(context);
+    } else {
+      EXPECT_TRUE(input == original) << ErrorMessage(context);
+    }
+  }
+}
+
 TEST_F(RegExpAdapterTest, TestUtf8) {
   for (TestContextIterator it = contexts_.begin(); it != contexts_.end();
        ++it) {
