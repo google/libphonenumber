@@ -133,6 +133,10 @@ class RegionCode {
     return "GB";
   }
 
+  static const char* GN() {
+    return "GN";
+  }
+
   static const char* HU() {
     return "HU";
   }

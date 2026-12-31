@@ -5,3 +5,5 @@ Code changes:
  - Stopped the metadata build tool from resolving external XML entities, so
    building metadata no longer reads files or makes network requests named by
    the input XML.
+ - Fixed connectsToEmergencyNumber in the JavaScript library to return false for
+   regions without an emergency number pattern, such as Guinea (GN).

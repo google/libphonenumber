@@ -562,6 +562,11 @@ i18n.phonenumbers.ShortNumberInfo.prototype.matchesEmergencyNumberHelper_ =
            .REGIONS_WHERE_EMERGENCY_NUMBERS_MUST_BE_EXACT_.includes(regionCode);
   var emergencyNumberPattern = metadata.getEmergency()
       .getNationalNumberPatternOrDefault();
+  // We don't want to consider it a prefix match when matching non-empty input
+  // against an empty pattern.
+  if (emergencyNumberPattern.length == 0) {
+    return false;
+  }
   var result = i18n.phonenumbers.PhoneNumberUtil.matchesEntirely(
       emergencyNumberPattern, normalizedNumber);
   return result ||

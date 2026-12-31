@@ -384,6 +384,13 @@ TEST_F(ShortNumberInfoTest, ConnectsToEmergencyNumber_ZW) {
       RegionCode::ZW()));
 }
 
+TEST_F(ShortNumberInfoTest, ConnectsToEmergencyNumber_GN) {
+  // Guinea has an emergency description without a pattern in the metadata.
+  EXPECT_FALSE(short_info_.ConnectsToEmergencyNumber("911", RegionCode::GN()));
+  EXPECT_FALSE(short_info_.ConnectsToEmergencyNumber("30241234",
+      RegionCode::GN()));
+}
+
 TEST_F(ShortNumberInfoTest, IsEmergencyNumber_US) {
   EXPECT_TRUE(short_info_.IsEmergencyNumber("911", RegionCode::US()));
   EXPECT_TRUE(short_info_.IsEmergencyNumber("112", RegionCode::US()));

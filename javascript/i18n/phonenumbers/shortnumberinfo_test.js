@@ -365,6 +365,12 @@ function testConnectsToEmergencyNumber_ZW() {
   assertFalse(shortInfo.connectsToEmergencyNumber('0711234567', RegionCode.ZW));
 }
 
+function testConnectsToEmergencyNumber_GN() {
+  // Guinea has an emergency description without a pattern in the metadata.
+  assertFalse(shortInfo.connectsToEmergencyNumber('911', 'GN'));
+  assertFalse(shortInfo.connectsToEmergencyNumber('30241234', 'GN'));
+}
+
 function testIsEmergencyNumber_US() {
   assertTrue(shortInfo.isEmergencyNumber('911', RegionCode.US));
   assertTrue(shortInfo.isEmergencyNumber('112', RegionCode.US));
