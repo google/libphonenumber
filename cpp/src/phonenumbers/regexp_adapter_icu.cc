@@ -21,8 +21,10 @@
 
 #include "phonenumbers/regexp_adapter_icu.h"
 
+#include <memory>
 #include <stddef.h>
 #include <string>
+#include <utility>
 
 #include <unicode/regex.h>
 #include <unicode/stringpiece.h>
@@ -32,6 +34,7 @@
 #include "phonenumbers/base/basictypes.h"
 #include "phonenumbers/base/logging.h"
 #include "phonenumbers/base/memory/scoped_ptr.h"
+#include "phonenumbers/base/synchronization/lock.h"
 #include "phonenumbers/default_logger.h"
 #include "phonenumbers/string_byte_sink.h"
 
@@ -178,8 +181,10 @@ class IcuRegExp : public RegExp {
     }
     IcuRegExpInput* const input = static_cast<IcuRegExpInput*>(input_string);
     UErrorCode status = U_ZERO_ERROR;
-    const scoped_ptr<RegexMatcher> matcher(
-        utf8_regexp_->matcher(*input->Data(), status));
+    MatcherLease matcher(*this, *input->Data(), status);
+    if (U_FAILURE(status)) {
+      return false;
+    }
     bool match_succeeded = anchor_at_start
         ? matcher->lookingAt(input->position(), status)
         : matcher->find(input->position(), status);
@@ -217,8 +222,10 @@ class IcuRegExp : public RegExp {
     }
     IcuRegExpInput input(input_string);
     UErrorCode status = U_ZERO_ERROR;
-    const scoped_ptr<RegexMatcher> matcher(
-        utf8_regexp_->matcher(*input.Data(), status));
+    MatcherLease matcher(*this, *input.Data(), status);
+    if (U_FAILURE(status)) {
+      return false;
+    }
     bool match_succeeded = full_match
         ? matcher->matches(input.position(), status)
         : matcher->find(input.position(), status);
@@ -240,8 +247,7 @@ class IcuRegExp : public RegExp {
     }
     IcuRegExpInput input(*string_to_process);
     UErrorCode status = U_ZERO_ERROR;
-    const scoped_ptr<RegexMatcher> matcher(
-        utf8_regexp_->matcher(*input.Data(), status));
+    MatcherLease matcher(*this, *input.Data(), status);
     if (U_FAILURE(status)) {
       return false;
     }
@@ -249,7 +255,7 @@ class IcuRegExp : public RegExp {
     UnicodeString output;
     // We reimplement ReplaceFirst and ReplaceAll such that their behaviour is
     // consistent with the RE2 reg-ex matcher.
-    if (!matcher->find()) {
+    if (!matcher->find(status)) {
       return false;
     }
     matcher->appendReplacement(output,
@@ -257,7 +263,7 @@ class IcuRegExp : public RegExp {
                                status);
     if (global) {
       // Continue and look for more matches.
-      while (matcher->find()) {
+      while (matcher->find(status)) {
         matcher->appendReplacement(
             output,
             Utf8StringToUnicodeString(replacement_string),
@@ -275,7 +281,69 @@ class IcuRegExp : public RegExp {
   }
 
  private:
+  // Constructing and destroying a RegexMatcher costs more than matching a
+  // short input, so one matcher is cached for reuse. RegexMatcher is not
+  // thread-safe, but this object may be shared between threads. The cache
+  // therefore holds at most one idle matcher, and a caller owns a matcher
+  // exclusively from taking it out of the cache until giving it back. A caller
+  // that finds the cache empty (concurrent or re-entrant use) creates its own
+  // matcher, and a surplus matcher is deleted when given back. A matcher whose
+  // caller saw an error is deleted too: RegexMatcher can keep an error that
+  // reset() does not clear. The lock only guards the hand-off; matching happens
+  // outside it.
+  class MatcherLease {
+   public:
+    // Leases a matcher reset to 'input'. 'input' and 'status' must outlive the
+    // lease. Pass 'status' to every match call: find() without it hides errors,
+    // and the failed matcher would then be cached.
+    MatcherLease(const IcuRegExp& regexp, const UnicodeString& input,
+                 UErrorCode& status)
+        : regexp_(regexp), status_(status) {
+      {
+        AutoLock l(regexp_.matcher_lock_);
+        matcher_ = std::move(regexp_.idle_matcher_);
+      }
+      if (!matcher_) {
+        matcher_.reset(regexp_.utf8_regexp_->matcher(status));
+      }
+      if (matcher_) {
+        matcher_->reset(input);
+      }
+    }
+
+    // This type is neither copyable nor movable.
+    MatcherLease(const MatcherLease&) = delete;
+    MatcherLease& operator=(const MatcherLease&) = delete;
+
+    ~MatcherLease() {
+      if (!matcher_ || U_FAILURE(status_)) {
+        return;
+      }
+      // Do not leave the cached matcher pointing at the caller's input.
+      matcher_->reset(regexp_.empty_input_);
+      AutoLock l(regexp_.matcher_lock_);
+      if (!regexp_.idle_matcher_) {
+        regexp_.idle_matcher_ = std::move(matcher_);
+      }
+    }
+
+    RegexMatcher* operator->() const {
+      return matcher_.get();
+    }
+
+   private:
+    const IcuRegExp& regexp_;
+    const UErrorCode& status_;
+    std::unique_ptr<RegexMatcher> matcher_;
+  };
+
+  // The matcher refers to the pattern and to empty_input_, so it is declared
+  // after them to be destroyed first.
   scoped_ptr<RegexPattern> utf8_regexp_;
+  const UnicodeString empty_input_;
+  mutable Lock matcher_lock_;
+  // Guarded by matcher_lock_.
+  mutable std::unique_ptr<RegexMatcher> idle_matcher_;
 };
 
 RegExpInput* ICURegExpFactory::CreateInput(const string& utf8_input) const {
