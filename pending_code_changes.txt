@@ -2,3 +2,6 @@ Code changes:
  - Fixed undefined behaviour in the C++ version where a non-ASCII byte could be
    passed to isdigit() in PhoneNumberMatcher and to std::isspace() in the
    geocoding data generator.
+ - Escaped quotes and backslashes in the string literals written by the build
+   tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
+   in the input data no longer ends or alters the generated literal.
