@@ -800,21 +800,14 @@ class PhoneNumberUtil : public Singleton<PhoneNumberUtil> {
   // Full-width variants are also present.
   static const char kValidPunctuation[];
 
-  // Regular expression of characters typically used to start a second phone
-  // number for the purposes of parsing. This allows us to strip off parts of
-  // the number that are actually the start of another number, such as for:
+  // Truncates 'number' at the first '/' or '\' that is followed by zero or more
+  // spaces and then 'x', or leaves it unchanged if there is none. Such a
+  // sequence typically starts a second phone number. We strip it off so that
+  // the first number is parsed correctly, such as for:
   // (530) 583-6985 x302/x2303 -> the second extension here makes this actually
-  // two phone numbers, (530) 583-6985 x302 and (530) 583-6985 x2303. We remove
-  // the second extension so that the first number is parsed correctly. The
-  // string preceding this is captured.
+  // two phone numbers, (530) 583-6985 x302 and (530) 583-6985 x2303.
   // This corresponds to SECOND_NUMBER_START in the java version.
-  static const char kCaptureUpToSecondNumberStart[];
-
-  // Truncates 'number' to what kCaptureUpToSecondNumberStart captures in it, or
-  // leaves it unchanged if there is no match. 'pattern' must be that regular
-  // expression, compiled with the default engine (RE2 if it is enabled).
-  static void TrimAfterSecondNumberStart(const RegExp& pattern,
-                                         string* number);
+  static void TrimAfterSecondNumberStart(string* number);
 
   // An API for validation checking.
   scoped_ptr<MatcherApi> matcher_api_;

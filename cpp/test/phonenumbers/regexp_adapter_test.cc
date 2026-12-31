@@ -37,6 +37,16 @@ namespace phonenumbers {
 
 using std::vector;
 
+// An input that only implements what RegExpInput requires.
+class MinimalRegExpInput : public RegExpInput {
+ public:
+  explicit MinimalRegExpInput(const string& input) : input_(input) {}
+  virtual string ToString() const { return input_; }
+
+ private:
+  const string input_;
+};
+
 // Structure that contains the attributes used to test an implementation of the
 // regexp adapter.
 struct RegExpTestContext {
@@ -431,7 +441,7 @@ TEST_F(RegExpAdapterTest, TestSetPosition) {
     const int offsets[] = { 0, 2, 4, 5, 8, 9, 13, 14, 13, 9, 8, 5, 4, 2, 1, 0,
                             14, 0, 9, 9, 2 };
     for (size_t i = 0; i < arraysize(offsets); ++i) {
-      input->SetPosition(offsets[i]);
+      EXPECT_TRUE(input->SetPosition(offsets[i])) << ErrorMessage(context);
       EXPECT_EQ(text.size() - offsets[i], input->Length())
           << ErrorMessage(context);
       EXPECT_EQ(text.substr(offsets[i]), input->ToString())
@@ -459,6 +469,13 @@ TEST_F(RegExpAdapterTest, TestSetPosition) {
     EXPECT_EQ("3", matched) << ErrorMessage(context);
     EXPECT_EQ(5U, input->Length()) << ErrorMessage(context);
   }
+}
+
+TEST_F(RegExpAdapterTest, TestSetPositionIsUnsupportedByDefault) {
+  MinimalRegExpInput input("123");
+
+  EXPECT_FALSE(input.SetPosition(1));
+  EXPECT_EQ("123", input.ToString());
 }
 
 }  // namespace phonenumbers

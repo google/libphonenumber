@@ -268,7 +268,6 @@ class PhoneNumberMatcherRegExps : public Singleton<PhoneNumberMatcherRegExps> {
   // Note that if there is a match, we will always check any text found up to
   // the first match as well.
   scoped_ptr<std::vector<const RegExp*> > inner_matches_;
-  scoped_ptr<const RegExp> capture_up_to_second_number_start_pattern_;
   scoped_ptr<const RegExp> capturing_ascii_digits_pattern_;
   // Compiled reg-ex representing lead_class_;
   scoped_ptr<const RegExp> lead_class_pattern_;
@@ -320,9 +319,6 @@ class PhoneNumberMatcherRegExps : public Singleton<PhoneNumberMatcherRegExps> {
             StrCat(leading_maybe_matched_bracket_, non_parens_, "+",
                    bracket_pairs_, non_parens_, "*"))),
         inner_matches_(new std::vector<const RegExp*>()),
-        capture_up_to_second_number_start_pattern_(
-            regexp_factory_->CreateRegExp(
-                PhoneNumberUtil::kCaptureUpToSecondNumberStart)),
         capturing_ascii_digits_pattern_(
             regexp_factory_->CreateRegExp("(\\d+)")),
         lead_class_pattern_(regexp_factory_->CreateRegExp(lead_class_)),
@@ -683,15 +679,20 @@ bool PhoneNumberMatcher::Next(PhoneNumberMatch* match) {
 bool PhoneNumberMatcher::Find(int index, PhoneNumberMatch* match) {
   DCHECK(match);
 
-  search_input_->SetPosition(index);
+  RegExpInput* input = search_input_.get();
+  scoped_ptr<RegExpInput> remaining_input;
+  if (!input->SetPosition(index)) {
+    remaining_input.reset(reg_exps_->regexp_factory_for_pattern_->CreateInput(
+        text_.substr(index)));
+    input = remaining_input.get();
+  }
   string candidate;
   while ((max_tries_ > 0) &&
-         reg_exps_->pattern_->FindAndConsume(search_input_.get(), &candidate)) {
+         reg_exps_->pattern_->FindAndConsume(input, &candidate)) {
     int start = static_cast<int>(
-        text_.length() - search_input_->Length() - candidate.length());
+        text_.length() - input->Length() - candidate.length());
     // Check for extra numbers at the end.
-    PhoneNumberUtil::TrimAfterSecondNumberStart(
-        *reg_exps_->capture_up_to_second_number_start_pattern_, &candidate);
+    PhoneNumberUtil::TrimAfterSecondNumberStart(&candidate);
     if (ExtractMatch(candidate, start, match)) {
       return true;
     }

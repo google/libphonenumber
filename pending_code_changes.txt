@@ -5,3 +5,6 @@ Code changes:
  - Stopped the metadata build tool from resolving external XML entities, so
    building metadata no longer reads files or makes network requests named by
    the input XML.
+ - Improved the performance of the C++ PhoneNumberMatcher on long text. C++ now
+   truncates a number at the first second-number separator, like Java and
+   JavaScript, not at the last one.

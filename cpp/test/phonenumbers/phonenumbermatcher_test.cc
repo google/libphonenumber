@@ -66,6 +66,12 @@ struct NumberTest {
         region_(region) {
   }
 };
+
+// An input that keeps the default SetPosition(), which does not move it.
+class UnmovableRegExpInput : public RegExpInput {
+ public:
+  virtual string ToString() const { return string(); }
+};
 }  // namespace
 
 class PhoneNumberMatcherTest : public testing::Test {
@@ -87,6 +93,10 @@ class PhoneNumberMatcherTest : public testing::Test {
       const PhoneNumber& phone_number, const string& candidate) {
     return PhoneNumberMatcher::ContainsMoreThanOneSlashInNationalNumber(
         phone_number, candidate, phone_util_);
+  }
+
+  void ReplaceSearchInput(PhoneNumberMatcher* matcher, RegExpInput* input) {
+    matcher->search_input_.reset(input);
   }
 
   bool ExtractMatch(const string& text, PhoneNumberMatch* match) {
@@ -621,26 +631,34 @@ TEST_F(PhoneNumberMatcherTest, IteratesWithUtf8OffsetsAfterRejectedCandidate) {
   const string second = "800-443-1223";
   const string text = StrCat("é ", invalid, " <b>", first,
                              "</b> 😀 ", second);
-  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
-                             PhoneNumberMatcher::VALID, 100);
-
-  PhoneNumberMatch match;
-  ASSERT_TRUE(matcher.Next(&match));
-  EXPECT_EQ(first, match.raw_string());
-  EXPECT_EQ(static_cast<int>(text.find(first)), match.start());
-  EXPECT_EQ(static_cast<int>(text.find(first) + first.size()), match.end());
   PhoneNumber expected_first;
   phone_util_.Parse(first, RegionCode::US(), &expected_first);
-  EXPECT_EQ(expected_first, match.number());
-
-  ASSERT_TRUE(matcher.Next(&match));
-  EXPECT_EQ(second, match.raw_string());
-  EXPECT_EQ(static_cast<int>(text.find(second)), match.start());
-  EXPECT_EQ(static_cast<int>(text.find(second) + second.size()), match.end());
   PhoneNumber expected_second;
   phone_util_.Parse(second, RegionCode::US(), &expected_second);
-  EXPECT_EQ(expected_second, match.number());
-  EXPECT_FALSE(matcher.HasNext());
+
+  // The offsets must not depend on whether the search input can be moved.
+  for (int can_set_position = 0; can_set_position < 2; ++can_set_position) {
+    SCOPED_TRACE(can_set_position);
+    PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                               PhoneNumberMatcher::VALID, 100);
+    if (!can_set_position) {
+      ReplaceSearchInput(&matcher, new UnmovableRegExpInput());
+    }
+
+    PhoneNumberMatch match;
+    ASSERT_TRUE(matcher.Next(&match));
+    EXPECT_EQ(first, match.raw_string());
+    EXPECT_EQ(static_cast<int>(text.find(first)), match.start());
+    EXPECT_EQ(static_cast<int>(text.find(first) + first.size()), match.end());
+    EXPECT_EQ(expected_first, match.number());
+
+    ASSERT_TRUE(matcher.Next(&match));
+    EXPECT_EQ(second, match.raw_string());
+    EXPECT_EQ(static_cast<int>(text.find(second)), match.start());
+    EXPECT_EQ(static_cast<int>(text.find(second) + second.size()), match.end());
+    EXPECT_EQ(expected_second, match.number());
+    EXPECT_FALSE(matcher.HasNext());
+  }
 }
 
 TEST_F(PhoneNumberMatcherTest, MatchesFoundWithMultipleSpaces) {

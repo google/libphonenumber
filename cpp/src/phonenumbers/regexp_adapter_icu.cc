@@ -110,7 +110,7 @@ class IcuRegExpInput : public RegExpInput {
   // Walks from the current position, so the cost depends on the distance moved
   // and not on the size of the input. 'utf8_input_' was converted from UTF-8,
   // so it has no unpaired surrogates.
-  virtual void SetPosition(int byte_offset) {
+  virtual bool SetPosition(int byte_offset) {
     DCHECK(byte_offset >= 0 &&
            static_cast<size_t>(byte_offset) <= utf8_length_);
     const size_t target = static_cast<size_t>(byte_offset);
@@ -126,6 +126,7 @@ class IcuRegExpInput : public RegExpInput {
       utf8_position_ -= U8_LENGTH(code_point);
     }
     DCHECK(utf8_position_ == target);
+    return true;
   }
 
   UnicodeString* Data() {

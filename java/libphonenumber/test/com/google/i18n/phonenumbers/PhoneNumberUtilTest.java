@@ -1864,6 +1864,9 @@ public class PhoneNumberUtilTest extends TestMetadataTestCase {
     assertEquals("650) 253-0000", PhoneNumberUtil.extractPossibleNumber("(650) 253-0000.").toString());
     // This case has a trailing RTL char.
     assertEquals("650) 253-0000", PhoneNumberUtil.extractPossibleNumber("(650) 253-0000\u200F").toString());
+    // Removes the content beginning at the second-number separator.
+    assertEquals("650-253-0000 ",
+                 PhoneNumberUtil.extractPossibleNumber("650-253-0000 /x 212-555-1212").toString());
   }
 
   public void testMaybeStripNationalPrefix() {

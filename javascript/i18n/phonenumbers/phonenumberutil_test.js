@@ -2468,6 +2468,8 @@ function testExtractPossibleNumber() {
   assertEquals('650) 253-0000', extract('(650) 253-0000.'));
   // This case has a trailing RTL char.
   assertEquals('650) 253-0000', extract('(650) 253-0000\u200F'));
+  // Removes the content beginning at the second-number separator.
+  assertEquals('650-253-0000 ', extract('650-253-0000 /x 212-555-1212'));
 }
 
 function testMaybeStripNationalPrefix() {
