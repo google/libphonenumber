@@ -2565,6 +2565,12 @@ i18n.phonenumbers.PhoneNumberUtil.prototype.
   /** @type {i18n.phonenumbers.PhoneMetadata} */
   var metadataForRegion =
       this.getMetadataForRegionOrCallingCode_(countryCode, regionCode);
+  // Strip any extension
+  /** @type {!goog.string.StringBuffer} */
+  var rawInputWithoutExtension = new goog.string.StringBuffer(rawInput);
+  this.maybeStripExtension(rawInputWithoutExtension);
+  rawInput = rawInputWithoutExtension.toString();
+  // Append the formatted extension
   /** @type {string} */
   var formattedExtension = this.maybeGetFormattedExtension_(
       number, metadataForRegion,
