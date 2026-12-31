@@ -1,4 +1,7 @@
 Code changes:
+ - Fixed isNumberMatch to match a number that has a non-geographical calling
+   code (e.g. +800) with the same number written without its calling code,
+   across Java, C++, and JavaScript.
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
