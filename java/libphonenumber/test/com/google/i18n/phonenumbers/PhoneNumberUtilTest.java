@@ -3252,6 +3252,15 @@ public class PhoneNumberUtilTest extends TestMetadataTestCase {
                  phoneUtil.isNumberMatch(randomNumber, "1-650-253-0000"));
   }
 
+  public void testIsNumberMatchForNonGeographicalCallingCode() {
+    assertEquals(PhoneNumberUtil.MatchType.NSN_MATCH,
+                 phoneUtil.isNumberMatch("+800 1234 5678 ext. 9", "1234 5678 ext. 9"));
+    assertEquals(PhoneNumberUtil.MatchType.NSN_MATCH,
+                 phoneUtil.isNumberMatch("1234 5678 ext. 9", "+800 1234 5678 ext. 9"));
+    assertEquals(PhoneNumberUtil.MatchType.NO_MATCH,
+                 phoneUtil.isNumberMatch("+800 1234 5678 ext. 9", "1234 5678 ext. 8"));
+  }
+
   public void testIsNumberMatchShortNsnMatches() throws Exception {
     // Short NSN matches with the country not specified for either one or both numbers.
     assertEquals(PhoneNumberUtil.MatchType.SHORT_NSN_MATCH,

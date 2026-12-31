@@ -3509,6 +3509,18 @@ TEST_F(PhoneNumberUtilTest, IsNumberMatchNsnMatches) {
                                                    "1-234-567-8901"));
 }
 
+TEST_F(PhoneNumberUtilTest, IsNumberMatchForNonGeographicalCallingCode) {
+  EXPECT_EQ(PhoneNumberUtil::NSN_MATCH,
+            phone_util_.IsNumberMatchWithTwoStrings(
+                "+800 1234 5678 ext. 9", "1234 5678 ext. 9"));
+  EXPECT_EQ(PhoneNumberUtil::NSN_MATCH,
+            phone_util_.IsNumberMatchWithTwoStrings(
+                "1234 5678 ext. 9", "+800 1234 5678 ext. 9"));
+  EXPECT_EQ(PhoneNumberUtil::NO_MATCH,
+            phone_util_.IsNumberMatchWithTwoStrings(
+                "+800 1234 5678 ext. 9", "1234 5678 ext. 8"));
+}
+
 TEST_F(PhoneNumberUtilTest, IsNumberMatchShortNsnMatches) {
   // Short NSN matches with the country not specified for either one or both
   // numbers.

@@ -4222,6 +4222,15 @@ function testIsNumberMatchNsnMatches() {
       phoneUtil.isNumberMatch(randomNumber, '1-650-253-0000'));
 }
 
+function testIsNumberMatchForNonGeographicalCallingCode() {
+  assertEquals(i18n.phonenumbers.PhoneNumberUtil.MatchType.NSN_MATCH,
+      phoneUtil.isNumberMatch('+800 1234 5678 ext. 9', '1234 5678 ext. 9'));
+  assertEquals(i18n.phonenumbers.PhoneNumberUtil.MatchType.NSN_MATCH,
+      phoneUtil.isNumberMatch('1234 5678 ext. 9', '+800 1234 5678 ext. 9'));
+  assertEquals(i18n.phonenumbers.PhoneNumberUtil.MatchType.NO_MATCH,
+      phoneUtil.isNumberMatch('+800 1234 5678 ext. 9', '1234 5678 ext. 8'));
+}
+
 function testIsNumberMatchShortNsnMatches() {
   // Short NSN matches with the country not specified for either one or both
   // numbers.
