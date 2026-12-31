@@ -236,6 +236,7 @@ maintenance processes.
 *   Swift: https://github.com/marmelroy/PhoneNumberKit
 *   PHP: https://github.com/giggsey/libphonenumber-for-php
 *   PostgreSQL in-database types: https://github.com/blm768/pg-libphonenumber
+*   PWSH: https://github.com/CraigChamberlain/LibPhoneNumber.PWSH
 *   Python: https://github.com/daviddrysdale/python-phonenumbers
 *   Ruby: https://github.com/ianks/mini_phone
 *   Ruby: https://github.com/daddyz/phonelib
