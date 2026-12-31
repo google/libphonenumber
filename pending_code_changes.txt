@@ -2,3 +2,6 @@ Code changes:
  - Escaped quotes and backslashes in the string literals written by the build
    tools (JavaScript metadata and C++ geocoding data), so a quote or backslash
    in the input data no longer ends or alters the generated literal.
+ - Stopped the metadata build tool from resolving external XML entities, so
+   building metadata no longer reads files or makes network requests named by
+   the input XML.
