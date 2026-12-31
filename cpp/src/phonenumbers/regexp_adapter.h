@@ -47,6 +47,14 @@ class RegExpInput {
   // input, i.e. the same value as ToString().length(). Implementations should
   // override this to avoid materializing the remaining input.
   virtual size_t Length() const { return ToString().length(); }
+
+  // Moves the start of the remaining input to 'byte_offset', counted in bytes
+  // from the start of the whole input in the same UTF-8 representation as
+  // Length(). The offset can be before or after the current position, and must
+  // be on a character boundary. Returns true if the position was set. Returns
+  // false if the implementation does not support this, in which case the input
+  // is unchanged.
+  virtual bool SetPosition(int /* byte_offset */) { return false; }
 };
 
 // The regular expression abstract class. It supports only functions used in

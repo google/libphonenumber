@@ -80,8 +80,23 @@ const char PhoneNumberUtil::kValidPunctuation[] =
     "\x8F \xC2\xA0\xC2\xAD\xE2\x80\x8B\xE2\x81\xA0\xE3\x80\x80()\xEF\xBC\x88"
     "\xEF\xBC\x89\xEF\xBC\xBB\xEF\xBC\xBD.\\[\\]/~\xE2\x81\x93\xE2\x88\xBC";
 
+// A plain scan rather than a regular expression, which takes quadratic time on
+// some input in a backtracking engine such as ICU.
 // static
-const char PhoneNumberUtil::kCaptureUpToSecondNumberStart[] = "(.*)[\\\\/] *x";
+void PhoneNumberUtil::TrimAfterSecondNumberStart(string* number) {
+  size_t separator = number->find_first_of("/\\");
+  while (separator != string::npos) {
+    const size_t next = number->find_first_not_of(' ', separator + 1);
+    if (next == string::npos) {
+      return;
+    }
+    if ((*number)[next] == 'x') {
+      number->erase(separator);
+      return;
+    }
+    separator = number->find_first_of("/\\", next);
+  }
+}
 
 // static
 const char PhoneNumberUtil::kRegionCodeForNonGeoEntity[] = "001";
@@ -731,10 +746,6 @@ class PhoneNumberRegExpsAndMappings {
   // This corresponds to VALID_START_CHAR in the java version.
   scoped_ptr<const RegExp> valid_start_char_pattern_;
 
-  // Regular expression of valid characters before a marker that might indicate
-  // a second number.
-  scoped_ptr<const RegExp> capture_up_to_second_number_start_pattern_;
-
   // Regular expression of trailing characters that we want to remove. We remove
   // all characters that are not alpha or numerical characters. The hash
   // character is retained here, as it may signify the previous block was an
@@ -816,9 +827,6 @@ class PhoneNumberRegExpsAndMappings {
             regexp_factory_->CreateRegExp("(\\d+)")),
         valid_start_char_pattern_(regexp_factory_->CreateRegExp(
             StrCat("[", PhoneNumberUtil::kPlusChars, kDigits, "]"))),
-        capture_up_to_second_number_start_pattern_(
-            regexp_factory_->CreateRegExp(
-                PhoneNumberUtil::kCaptureUpToSecondNumberStart)),
         unwanted_end_char_pattern_(
             regexp_factory_->CreateRegExp("[^\\p{N}\\p{L}#]")),
         separator_pattern_(regexp_factory_->CreateRegExp(
@@ -2447,8 +2455,7 @@ void PhoneNumberUtil::ExtractPossibleNumber(const string& number,
   }
 
   // Now remove any extra numbers at the end.
-  reg_exps_->capture_up_to_second_number_start_pattern_->
-      PartialMatch(*extracted_number, extracted_number);
+  TrimAfterSecondNumberStart(extracted_number);
 }
 
 bool PhoneNumberUtil::IsPossibleNumber(const PhoneNumber& number) const {

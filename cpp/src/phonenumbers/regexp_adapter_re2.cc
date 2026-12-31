@@ -46,6 +46,14 @@ class RE2RegExpInput : public RegExpInput {
     return utf8_input_.length();
   }
 
+  virtual bool SetPosition(int byte_offset) {
+    DCHECK(byte_offset >= 0 &&
+           static_cast<size_t>(byte_offset) <= string_.size());
+    utf8_input_ = StringPiece(string_.data() + byte_offset,
+                              string_.size() - byte_offset);
+    return true;
+  }
+
   StringPiece* Data() {
     return &utf8_input_;
   }

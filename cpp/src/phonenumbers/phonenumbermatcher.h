@@ -187,6 +187,11 @@ class PhoneNumberMatcher {
   // The text searched for phone numbers;
   const string text_;
 
+  // The full text as input for the candidate pattern, reused across searches.
+  // The regular expression engine can see the text before the current position,
+  // so the candidate pattern must not use "^", "\b" or look-behind.
+  scoped_ptr<RegExpInput> search_input_;
+
   // The region(country) to assume for phone numbers without an international
   // prefix.
   const string preferred_region_;

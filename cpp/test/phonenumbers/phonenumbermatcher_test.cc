@@ -66,6 +66,12 @@ struct NumberTest {
         region_(region) {
   }
 };
+
+// An input that keeps the default SetPosition(), which does not move it.
+class UnmovableRegExpInput : public RegExpInput {
+ public:
+  virtual string ToString() const { return string(); }
+};
 }  // namespace
 
 class PhoneNumberMatcherTest : public testing::Test {
@@ -87,6 +93,10 @@ class PhoneNumberMatcherTest : public testing::Test {
       const PhoneNumber& phone_number, const string& candidate) {
     return PhoneNumberMatcher::ContainsMoreThanOneSlashInNationalNumber(
         phone_number, candidate, phone_util_);
+  }
+
+  void ReplaceSearchInput(PhoneNumberMatcher* matcher, RegExpInput* input) {
+    matcher->search_input_.reset(input);
   }
 
   bool ExtractMatch(const string& text, PhoneNumberMatch* match) {
@@ -389,6 +399,37 @@ TEST_F(PhoneNumberMatcherTest, ContainsMoreThanOneSlashInNationalNumber) {
   EXPECT_TRUE(ContainsMoreThanOneSlashInNationalNumber(number, candidate));
 }
 
+TEST_F(PhoneNumberMatcherTest, FindsPhoneNumberBeforeSecondNumberSeparator) {
+  const string text = "650-253-0000 /x 212-555-1212";
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+  ASSERT_TRUE(matcher.HasNext());
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(0, match.start());
+  EXPECT_EQ("650-253-0000 ", match.raw_string());
+  PhoneNumber expected;
+  phone_util_.Parse("650-253-0000", RegionCode::US(), &expected);
+  EXPECT_EQ(expected, match.number());
+}
+
+TEST_F(PhoneNumberMatcherTest, FindsInnerMatchesWithUtf8ByteOffsets) {
+  const string prefix = "999-999-9999 — ";
+  const string text = prefix + "６５０-２５３-００００ / 650-253-0000";
+  PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                             PhoneNumberMatcher::VALID, 100);
+  ASSERT_TRUE(matcher.HasNext());
+  PhoneNumberMatch match;
+  ASSERT_TRUE(matcher.Next(&match));
+  EXPECT_EQ(static_cast<int>(prefix.size() +
+                             string("６５０-２５３-００００ /").size()),
+            match.start());
+  EXPECT_EQ(" 650-253-0000", match.raw_string());
+  PhoneNumber expected;
+  phone_util_.Parse("650-253-0000", RegionCode::US(), &expected);
+  EXPECT_EQ(expected, match.number());
+}
+
 // See PhoneNumberUtilTest::ParseNationalNumber.
 TEST_F(PhoneNumberMatcherTest, FindNationalNumber) {
   // Same cases as in ParseNationalNumber.
@@ -582,6 +623,42 @@ TEST_F(PhoneNumberMatcherTest, FourMatchesInARow) {
   EXPECT_TRUE(matcher.HasNext());
   EXPECT_TRUE(matcher.Next(&match));
   AssertMatchProperties(match, text, number4, RegionCode::US());
+}
+
+TEST_F(PhoneNumberMatcherTest, IteratesWithUtf8OffsetsAfterRejectedCandidate) {
+  const string invalid = "000-000-0000";
+  const string first = "415-666-7777";
+  const string second = "800-443-1223";
+  const string text = StrCat("é ", invalid, " <b>", first,
+                             "</b> 😀 ", second);
+  PhoneNumber expected_first;
+  phone_util_.Parse(first, RegionCode::US(), &expected_first);
+  PhoneNumber expected_second;
+  phone_util_.Parse(second, RegionCode::US(), &expected_second);
+
+  // The offsets must not depend on whether the search input can be moved.
+  for (int can_set_position = 0; can_set_position < 2; ++can_set_position) {
+    SCOPED_TRACE(can_set_position);
+    PhoneNumberMatcher matcher(phone_util_, text, RegionCode::US(),
+                               PhoneNumberMatcher::VALID, 100);
+    if (!can_set_position) {
+      ReplaceSearchInput(&matcher, new UnmovableRegExpInput());
+    }
+
+    PhoneNumberMatch match;
+    ASSERT_TRUE(matcher.Next(&match));
+    EXPECT_EQ(first, match.raw_string());
+    EXPECT_EQ(static_cast<int>(text.find(first)), match.start());
+    EXPECT_EQ(static_cast<int>(text.find(first) + first.size()), match.end());
+    EXPECT_EQ(expected_first, match.number());
+
+    ASSERT_TRUE(matcher.Next(&match));
+    EXPECT_EQ(second, match.raw_string());
+    EXPECT_EQ(static_cast<int>(text.find(second)), match.start());
+    EXPECT_EQ(static_cast<int>(text.find(second) + second.size()), match.end());
+    EXPECT_EQ(expected_second, match.number());
+    EXPECT_FALSE(matcher.HasNext());
+  }
 }
 
 TEST_F(PhoneNumberMatcherTest, MatchesFoundWithMultipleSpaces) {
