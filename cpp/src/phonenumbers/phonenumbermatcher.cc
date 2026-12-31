@@ -158,7 +158,9 @@ bool AllNumberGroupsRemainGrouped(
       // Note although normalized_candidate might contain non-ASCII formatting
       // characters, they won't be treated as ASCII digits when converted to a
       // char.
-      if (!ndd_prefix.empty() && isdigit(normalized_candidate.at(from_index))) {
+      if (!ndd_prefix.empty() &&
+          isdigit(static_cast<unsigned char>(
+              normalized_candidate.at(from_index)))) {
         // This means there is no formatting symbol after the NDC. In this case,
         // we only accept the number if there is no formatting symbol at all in
         // the number, except for extensions. This is only important for

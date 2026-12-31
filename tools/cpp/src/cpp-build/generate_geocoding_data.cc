@@ -190,8 +190,10 @@ bool ParsePrefixes(const string& path,
     }
 
     // Trim and check for comments.
-    for (; begin != end && std::isspace(*begin); ++begin) {}
-    for (; end != begin && std::isspace(*(end - 1)); --end) {}
+    for (; begin != end &&
+           std::isspace(static_cast<unsigned char>(*begin)); ++begin) {}
+    for (; end != begin &&
+           std::isspace(static_cast<unsigned char>(*(end - 1))); --end) {}
     if (begin == end || *begin == '#') {
       continue;
     }
