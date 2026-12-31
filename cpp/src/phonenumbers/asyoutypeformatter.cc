@@ -337,7 +337,8 @@ void AsYouTypeFormatter::InputDigitWithOptionToRememberPosition(
 
   char normalized_next_char = '\0';
   if (!(phone_util_.ContainsOnlyValidDigits(next_char_string) ||
-      (accrued_input_.length() == 1 && next_char == kPlusSign))) {
+      (accrued_input_.length() == 1 &&
+       phone_util_.StartsWithPlusCharsPattern(next_char_string)))) {
     able_to_format_ = false;
     input_has_formatting_ = true;
   } else {
@@ -704,13 +705,13 @@ bool AsYouTypeFormatter::AttemptToExtractCountryCode() {
 char AsYouTypeFormatter::NormalizeAndAccrueDigitsAndPlusSign(
     char32 next_char,
     bool remember_position) {
-  char normalized_char = next_char;
+  char normalized_char = kPlusSign;
+  string number;
+  UnicodeString(next_char).toUTF8String(number);
 
-  if (next_char == kPlusSign) {
-    accrued_input_without_formatting_.append(next_char);
+  if (phone_util_.StartsWithPlusCharsPattern(number)) {
+    accrued_input_without_formatting_.append(normalized_char);
   } else {
-    string number;
-    UnicodeString(next_char).toUTF8String(number);
     phone_util_.NormalizeDigitsOnly(&number);
     national_number_.append(number);
     normalized_char = number[0];

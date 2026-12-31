@@ -625,15 +625,15 @@ public class AsYouTypeFormatter {
   }
 
   // Accrues digits and the plus sign to accruedInputWithoutFormatting for later use. If nextChar
-  // contains a digit in non-ASCII format (e.g. the full-width version of digits), it is first
-  // normalized to the ASCII version. The return value is nextChar itself, or its normalized
-  // version, if nextChar is a digit in non-ASCII format. This method assumes its input is either a
-  // digit or the plus sign.
+  // contains a digit or a plus sign in non-ASCII format (e.g. the full-width version), it
+  // is first normalized to the ASCII version. The return value is nextChar itself, or its
+  // normalized version, if nextChar is in non-ASCII format. This method assumes its input is either
+  // a digit or the plus sign.
   private char normalizeAndAccrueDigitsAndPlusSign(char nextChar, boolean rememberPosition) {
     char normalizedChar;
-    if (nextChar == PhoneNumberUtil.PLUS_SIGN) {
-      normalizedChar = nextChar;
-      accruedInputWithoutFormatting.append(nextChar);
+    if (PhoneNumberUtil.PLUS_CHARS_PATTERN.matcher(Character.toString(nextChar)).matches()) {
+      normalizedChar = PhoneNumberUtil.PLUS_SIGN;
+      accruedInputWithoutFormatting.append(normalizedChar);
     } else {
       int radix = 10;
       normalizedChar = Character.forDigit(Character.digit(nextChar, radix), radix);

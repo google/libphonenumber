@@ -283,6 +283,69 @@ TEST_F(AsYouTypeFormatterTest, AYTF_USFullWidthCharacters) {
                                    &result_));
 }
 
+TEST_F(AsYouTypeFormatterTest, AYTF_FullWidthPlusSign) {
+  formatter_.reset(phone_util_.GetAsYouTypeFormatter(RegionCode::JP()));
+
+  EXPECT_EQ("\xEF\xBC\x8B" /* "＋" */,
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x8B" /* "＋" */)[0],
+                                   &result_));
+  EXPECT_EQ("\xEF\xBC\x8B\xEF\xBC\x98" /* "＋８" */,
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x98" /* "８" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 ",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x91" /* "１" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 5",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x95" /* "５" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x90" /* "０" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 2",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x92" /* "２" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 23",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x93" /* "３" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 234",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x94" /* "４" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 2345",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x95" /* "５" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 2345 6",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x96" /* "６" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 2345 67",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x97" /* "７" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 2345 678",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x98" /* "８" */)[0],
+                                   &result_));
+  EXPECT_EQ("+81 50 2345 6789",
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x99" /* "９" */)[0],
+                                   &result_));
+
+  formatter_->Clear();
+  // The full-width plus sign also works together with ASCII digits.
+  EXPECT_EQ("\xEF\xBC\x8B" /* "＋" */,
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x8B" /* "＋" */)[0],
+                                   &result_));
+  EXPECT_EQ("\xEF\xBC\x8B""8" /* "＋8" */,
+            formatter_->InputDigit('8', &result_));
+  EXPECT_EQ("+81 ", formatter_->InputDigit('1', &result_));
+  EXPECT_EQ("+81 5", formatter_->InputDigitAndRememberPosition('5', &result_));
+  EXPECT_EQ(5, formatter_->GetRememberedPosition());
+  EXPECT_EQ("+81 50", formatter_->InputDigit('0', &result_));
+  EXPECT_EQ("+81 50 2", formatter_->InputDigit('2', &result_));
+  EXPECT_EQ(5, formatter_->GetRememberedPosition());
+  // Like the ASCII plus sign, it can only appear at the beginning of the
+  // number.
+  EXPECT_EQ("\xEF\xBC\x8B""81502""\xEF\xBC\x8B" /* "＋81502＋" */,
+            formatter_->InputDigit(UnicodeString("\xEF\xBC\x8B" /* "＋" */)[0],
+                                   &result_));
+}
+
 TEST_F(AsYouTypeFormatterTest, AYTF_USMobileShortCode) {
   formatter_.reset(phone_util_.GetAsYouTypeFormatter(RegionCode::US()));
 

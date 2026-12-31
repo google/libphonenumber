@@ -225,6 +225,36 @@ public class AsYouTypeFormatterTest extends TestMetadataTestCase {
     assertEquals("650 253 2222", formatter.inputDigit('\uFF12'));
   }
 
+  public void testAYTFFullWidthPlusSign() {
+    AsYouTypeFormatter formatter = phoneUtil.getAsYouTypeFormatter(RegionCode.JP);
+    assertEquals("\uFF0B", formatter.inputDigit('\uFF0B'));
+    assertEquals("\uFF0B\uFF18", formatter.inputDigit('\uFF18'));
+    assertEquals("+81 ", formatter.inputDigit('\uFF11'));
+    assertEquals("+81 5", formatter.inputDigit('\uFF15'));
+    assertEquals("+81 50", formatter.inputDigit('\uFF10'));
+    assertEquals("+81 50 2", formatter.inputDigit('\uFF12'));
+    assertEquals("+81 50 23", formatter.inputDigit('\uFF13'));
+    assertEquals("+81 50 234", formatter.inputDigit('\uFF14'));
+    assertEquals("+81 50 2345", formatter.inputDigit('\uFF15'));
+    assertEquals("+81 50 2345 6", formatter.inputDigit('\uFF16'));
+    assertEquals("+81 50 2345 67", formatter.inputDigit('\uFF17'));
+    assertEquals("+81 50 2345 678", formatter.inputDigit('\uFF18'));
+    assertEquals("+81 50 2345 6789", formatter.inputDigit('\uFF19'));
+
+    formatter.clear();
+    // The full-width plus sign also works together with ASCII digits.
+    assertEquals("\uFF0B", formatter.inputDigit('\uFF0B'));
+    assertEquals("\uFF0B8", formatter.inputDigit('8'));
+    assertEquals("+81 ", formatter.inputDigit('1'));
+    assertEquals("+81 5", formatter.inputDigitAndRememberPosition('5'));
+    assertEquals(5, formatter.getRememberedPosition());
+    assertEquals("+81 50", formatter.inputDigit('0'));
+    assertEquals("+81 50 2", formatter.inputDigit('2'));
+    assertEquals(5, formatter.getRememberedPosition());
+    // Like the ASCII plus sign, it can only appear at the beginning of the number.
+    assertEquals("\uFF0B81502\uFF0B", formatter.inputDigit('\uFF0B'));
+  }
+
   public void testAYTFUSMobileShortCode() {
     AsYouTypeFormatter formatter = phoneUtil.getAsYouTypeFormatter(RegionCode.US);
     assertEquals("*", formatter.inputDigit('*'));
