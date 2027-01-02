@@ -155,7 +155,7 @@ public class BuildMetadataJsonFromXml extends Command {
       JSArrayBuilder jsArrayBuilder = new JSArrayBuilder();
       toJsArray(metadata, jsArrayBuilder);
       writer.write("\"");
-      writer.write(key);
+      writer.write(JSArrayBuilder.escapeString(key));
       writer.write("\":");
       writer.write(jsArrayBuilder.toString());
     }

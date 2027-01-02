@@ -317,7 +317,7 @@ public class BuildMetadataProtoFromXml extends Command {
       writer.addToBody("    listWithRegionCode = new ArrayList<String>(" +
                        regionCodes.size() + ");\n");
       for (String regionCode : regionCodes) {
-        writer.addToBody("    listWithRegionCode.add(\"" + regionCode + "\");\n");
+        writer.addToBody("    listWithRegionCode.add(\"" + escapeStringLiteral(regionCode) + "\");\n");
       }
       writer.addToBody("    countryCodeToRegionCodeMap.put(" + countryCallingCode +
                        ", listWithRegionCode);\n");
@@ -341,7 +341,7 @@ public class BuildMetadataProtoFromXml extends Command {
     writer.addToBody("\n");
 
     for (String regionCode : regionCodeList) {
-      writer.addToBody("    regionCodeSet.add(\"" + regionCode + "\");\n");
+      writer.addToBody("    regionCodeSet.add(\"" + escapeStringLiteral(regionCode) + "\");\n");
     }
 
     writer.addToBody("\n");
@@ -473,4 +473,11 @@ public class BuildMetadataProtoFromXml extends Command {
       writer.close();
     }
   }
+  // Escapes a string for safe embedding inside a Java string literal in
+  // generated source code.
+  private static String escapeStringLiteral(String s) {
+    return s.replace("\\", "\\\\").replace("\"", "\\\"")
+        .replace("\n", "\\n").replace("\r", "\\r");
+  }
+
 }

@@ -26,6 +26,7 @@
 #include <cstdio>
 #include <cstring>
 #include <iomanip>
+#include <iostream>
 #include <iterator>
 #include <map>
 #include <set>
@@ -244,6 +245,23 @@ string MakeStringLiteral(const string& s) {
   return buffer.str();
 }
 
+// Returns true if s is a safe C++ identifier or file-base name ([A-Za-z0-9_]+).
+// Names end up embedded in generated C++ code (identifiers, #include paths),
+// so unvalidated directory names or CLI arguments must be rejected.
+bool IsValidCppName(const string& s) {
+  if (s.empty()) {
+    return false;
+  }
+  for (string::const_iterator it = s.begin(); it != s.end(); ++it) {
+    const char c = *it;
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+          (c >= '0' && c <= '9') || c == '_')) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void WriteStringLiteral(const string& s, FILE* output) {
   string literal = MakeStringLiteral(s);
   fprintf(output, "%s", literal.c_str());
@@ -404,7 +422,7 @@ void WritePrefixesDescriptions(
   fprintf(output, "const char* prefix_language_code_pairs[] = {\n");
   for (absl::btree_map<string, string>::const_iterator it = prefix_var_names.begin();
        it != prefix_var_names.end(); ++it) {
-    fprintf(output, "  \"%s\",\n", it->first.c_str());
+    fprintf(output, "  %s,\n", MakeStringLiteral(it->first).c_str());
   }
   fprintf(output,
           "};\n"
@@ -460,7 +478,7 @@ bool WriteCountryLanguages(const map<int32, set<string> >& languages,
     fprintf(output, "const char* %s[] = {\n", country_var.c_str());
     for (set<string>::const_iterator it_lang = it->second.begin();
          it_lang != it->second.end(); ++it_lang) {
-      fprintf(output, "  \"%s\",\n", it_lang->c_str());
+      fprintf(output, "  %s,\n", MakeStringLiteral(it_lang->c_str()).c_str());
     }
     fprintf(output,
             "};\n"
@@ -560,6 +578,10 @@ void WriteAccessorsDefinitions(const string& accessor_prefix, FILE* output) {
 // "geocoding_data".
 bool WriteSource(const string& data_path, const string& base_name,
                  const string& accessor_prefix, FILE* output) {
+  if (!IsValidCppName(base_name)) {
+    std::cerr << "Invalid base name: " << base_name << std::endl;
+    return false;
+  }
   WriteLicense(output);
   WriteCppHeader(base_name, output);
   WriteNSHeader(output);
@@ -638,6 +660,10 @@ int Main(int argc, const char* argv[]) {
   string accessor_prefix = "";
   if (argc > 3) {
     accessor_prefix = argv[3];
+    if (!IsValidCppName(accessor_prefix)) {
+      std::cerr << "Invalid accessor prefix: " << accessor_prefix << std::endl;
+      return 1;
+    }
   }
   const string root_path(argv[1]);
   string source_path(argv[2]);

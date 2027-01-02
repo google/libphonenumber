@@ -142,6 +142,16 @@ public class BuildMetadataFromXml {
       // files the country calling code may be all that is needed.
       if (territoryElement.hasAttribute("id")) {
         regionCode = territoryElement.getAttribute("id");
+        // Region codes come from XML attributes that end up embedded in
+        // generated source code (string literals, identifiers, and output
+        // file names). Only accept ISO-like region codes or numeric country
+        // calling codes so that malformed input cannot inject code or escape
+        // the output directory.
+        if (!regionCode.matches("[A-Z]{2}|[0-9]{1,3}")) {
+          throw new IllegalArgumentException(
+              "Invalid territory id: " + regionCode);
+        }
+      }
       }
       PhoneMetadata.Builder metadata = loadCountryMetadata(regionCode, territoryElement,
           isShortNumberMetadata, isAlternateFormatsMetadata);

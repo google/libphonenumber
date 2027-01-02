@@ -110,11 +110,28 @@ public class JSArrayBuilder implements CharSequence {
     return data.toString();
   }
 
-  // Double quotes a string, backslash-escaping any quote or backslash it contains.
+  // Double quotes a string, backslash-escaping any quote, backslash, or line
+  // separator it contains. Raw newline, carriage return, U+2028 and U+2029
+  // inside a quoted JavaScript string are line terminators or syntax errors
+  // in ES2018 and earlier, and break consumers that parse the generated
+  // output as JSON.
   private static void escape(String str, StringBuilder out) {
     out.append('"');
-    out.append(str.replaceAll("([\"\\\\])", "\\\\$1"));
+    out.append(
+        str.replaceAll("([\"\\\\])", "\\\\$1")
+           .replaceAll("\n", "\\n")
+           .replaceAll("\r", "\\r")
+           .replaceAll("\u2028", "\\u2028")
+           .replaceAll("\u2029", "\\u2029"));
     out.append('"');
+  }
+
+  // Escapes a string for use as a quoted JavaScript string literal (object
+  // keys and similar). See escape().
+  public static String escapeString(String str) {
+    StringBuilder out = new StringBuilder();
+    escape(str, out);
+    return out.toString();
   }
 
   // Trims trailing commas.
